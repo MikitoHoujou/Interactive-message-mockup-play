@@ -53,7 +53,7 @@ h1{margin:4px 0 6px;font-weight:800;font-size:clamp(26px,4.2vw,44px);line-height
 .mod input[type=range]{width:100%;accent-color:var(--orange);margin:0}
 .mod .ends{display:grid;grid-template-columns:84px 1fr 66px;gap:8px;font-size:11px;opacity:.55}
 .mod .ends i{grid-column:2;font-style:normal;display:flex;justify-content:space-between}
-.mod .acts{display:flex;gap:6px;margin:12px 0}
+.mod .acts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .mod button.b{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 9px;cursor:pointer}
 .mod button.pri{background:var(--orange);border-color:var(--orange);color:#fff;font-size:13px;padding:7px 12px;white-space:nowrap}
 .mod button:disabled{opacity:.4;cursor:default}
@@ -166,7 +166,7 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
  <label class="row"><span>Leg length</span><input type="range" id="mleg" min="0.85" max="1.15" step="0.01"><output id="mlego">–</output></label>
  <div class="skin"><div class="hd"><span>Skin</span><output id="msko">–</output></div><div class="sw" id="msw" role="group" aria-label="Skin tone"></div></div>
  <div class="cols"><div class="hd"><span>Hair &amp; clothes</span><output id="mcolo">–</output></div><div class="crows" id="mcrows" role="group" aria-label="Hair, clothes and shoe colours"></div></div>
- <div class="acts"><button type="button" class="b" id="mundo">Undo changes</button><button type="button" class="b" id="morig">Back to original</button></div>
+ <div class="acts"><button type="button" class="b" id="mundo">Undo changes</button><button type="button" class="b" id="morig">Back to original</button><button type="button" class="b" id="mcopy" hidden>Copy settings</button><button type="button" class="b" id="mpub" hidden>Use published</button></div>
  <div class="foot"><span id="mstat"></span><button type="button" class="b pri" id="msave">Save as default</button></div>
  <p class="small" id="mnote"></p>
 </aside>
@@ -744,9 +744,10 @@ Promise.allSettled([carP,pplP,aniP]).then(rs=>{$('#load').classList.add('gone');
 
 /* ---------- modify people: height, build and head size per person, saved as the page's default (the owner edits; everyone sees the saved line-up) ---------- */
 const mod={open:false,sel:null,colP:null,cols:[],canSave:false,readOk:false,ref:null,doc:null,msg:'',saving:false,local:/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)};
+mod.gh=!mod.local&&window.top===window&&!window.claude;mod.mine=false;const GH_KEY='wt-team-play-v1';// a plain top-level page (GitHub Pages): edits after the Backstage password are saved in this browser only
 const ringG=new Group(),ring=new Mesh(new THREE.RingGeometry(0.36,0.42,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col(PAL.orange)}));
 ring.raycast=()=>{};ringG.add(ring);ringG.visible=false;root.add(ringG);noInk.push(ring);
-const mBtn=$('#modbtn'),mPanel=$('#mod'),mWho=$('#mwho'),mH=$('#mh'),mB=$('#mb'),mHw=$('#mhw'),mHh=$('#mhh'),mHdp=$('#mhdp'),mShd=$('#mshd'),mLeg=$('#mleg'),mCr=$('#mcrows'),mUndo=$('#mundo'),mOrig=$('#morig'),mSave=$('#msave'),mSw=$('#msw');
+const mBtn=$('#modbtn'),mPanel=$('#mod'),mWho=$('#mwho'),mH=$('#mh'),mB=$('#mb'),mHw=$('#mhw'),mHh=$('#mhh'),mHdp=$('#mhdp'),mShd=$('#mshd'),mLeg=$('#mleg'),mCr=$('#mcrows'),mUndo=$('#mundo'),mOrig=$('#morig'),mSave=$('#msave'),mSw=$('#msw'),mCopy=$('#mcopy'),mPub=$('#mpub');
 const swB=[null,...SKT].map((h,i)=>{const b=document.createElement('button');b.type='button';b.dataset.sk=h||'';
  if(h){b.style.background=h;b.title=`Tone ${i} of ${SKT.length}`;b.setAttribute('aria-label',`Skin tone ${i} of ${SKT.length}${i===1?', lightest':i===SKT.length?', deepest':''}`)}else{b.className='orig';b.title='Their original tone';b.setAttribute('aria-label','Original skin tone')}
  mSw.appendChild(b);return b});
@@ -791,24 +792,27 @@ function renderMod(){const dl=dirty();mBtn.textContent=dl.length?`Modify people 
  $('#mcolo').textContent=!p?'–':!(p.cc&&p.cc.list.length)?'not found':Object.keys(p.cur.cl).length?`${Object.keys(p.cur.cl).length} changed`:'original';
  $('#mho').textContent=p?p.cur.h.toFixed(1)+' cm':'–';$('#mbo').textContent=p?(p.cur.b===0?'standard':(p.cur.b>0?'+':'−')+Math.abs(p.cur.b).toFixed(1)):'–';for(const [id,k] of [['#mhwo','hw'],['#mhho','hh'],['#mhdpo','hdp'],['#mshdo','sw'],['#mlego','lg']])$(id).textContent=p?Math.round(p.cur[k]*100)+'%':'–';
  $('#mstat').textContent=mod.saving?'Saving…':dl.length?(dl.length===1?dl[0].nm+' changed':`${dl.length} people changed`):'Everything saved';
- mSave.disabled=mod.saving||!dl.length||!mod.canSave||!mod.readOk;
- $('#mnote').textContent=mod.msg||(mod.local?'Local preview: saves in this browser only.':!mod.canSave?'Only the page owner can save.':!mod.readOk?'Still loading the saved settings, so saving waits.':'Saving sets the default for everyone who opens this page. The line-up re-sorts by height.')}
+ mSave.disabled=mod.saving||!dl.length||!mod.canSave||!mod.readOk;mSave.textContent=mod.gh?'Save in this browser':'Save as default';mCopy.hidden=!mod.gh;mPub.hidden=!mod.gh||!mod.mine;
+ $('#mnote').textContent=mod.msg||(mod.local?'Local preview: saves in this browser only.':mod.gh?'Saves in this browser only. Copy settings gives you the line-up to publish for everyone.':!mod.canSave?'Only the page owner can save.':!mod.readOk?'Still loading the saved settings, so saving waits.':'Saving sets the default for everyone who opens this page. The line-up re-sorts by height.')}
 function edit(){const p=mod.sel;if(!p)return;applyP(p,{h:num(mH.value,140,205,p.cur.h),b:num(mB.value,-1.5,4,p.cur.b),hw:num(mHw.value,0.75,1.25,p.cur.hw),hh:num(mHh.value,0.75,1.25,p.cur.hh),hdp:num(mHdp.value,0.75,1.25,p.cur.hdp),sk:p.cur.sk,sw:num(mShd.value,0.8,1.3,p.cur.sw),lg:num(mLeg.value,0.85,1.15,p.cur.lg),cl:p.cur.cl});mod.msg='';renderMod()}
 for(const el of [mH,mB,mHw,mHh,mHdp,mShd,mLeg])el.addEventListener('input',edit);
 mWho.addEventListener('change',()=>selectP(team.find(p=>p.id===mWho.value)));
 mUndo.onclick=()=>{const p=mod.sel;if(p){applyP(p,p.saved);mod.msg='';renderMod()}};
 mOrig.onclick=()=>{const p=mod.sel;if(p){applyP(p,sDef(p));mod.msg='';renderMod()}};
+mCopy.onclick=async()=>{const json=JSON.stringify(docOut());let ok=false;try{await navigator.clipboard.writeText(json);ok=true}catch(e){}
+ if(!ok)window.prompt('Copy these settings:',json);mod.msg=ok?'Copied. Send it over and it can be published for everyone.':'';renderMod()};
+mPub.onclick=()=>{try{localStorage.removeItem(GH_KEY)}catch(e){}mod.mine=false;mod.doc=window.WT_SAVED||null;readSaved(mod.doc);mod.msg='Back to the published line-up.';renderMod()};
 function openMod(on){mod.open=on;mPanel.hidden=!on;mBtn.setAttribute('aria-expanded',on);ringG.visible=on&&!!mod.sel;if(on){for(const b of nav.children)b.setAttribute('aria-pressed',b.dataset.id==='people');frameBox(boxOf('people'),false,{k:0.72});renderMod()}}
 mBtn.onclick=()=>openMod(!mod.open);$('#modx').onclick=()=>openMod(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mod.open)openMod(false)});
 mSave.onclick=async()=>{if(mod.saving||mSave.disabled)return;mod.saving=true;mod.msg='';renderMod();const doc=docOut();
- try{if(mod.local)localStorage.setItem('wt-team-v1',JSON.stringify(doc));else await mod.ref.set(doc);
-  for(const p of team)p.saved={...p.cur};mod.msg='Saved. This is now the default line-up.';layoutTeam()}
+ try{if(mod.local)localStorage.setItem('wt-team-v1',JSON.stringify(doc));else if(mod.gh){localStorage.setItem(GH_KEY,JSON.stringify(doc));mod.mine=true}else await mod.ref.set(doc);
+  for(const p of team)p.saved={...p.cur};mod.msg=mod.gh?'Saved in this browser. Use Copy settings to have it published for everyone.':'Saved. This is now the default line-up.';layoutTeam()}
  catch(e){mod.msg=/permission|denied|forbidden|owner/i.test(String(e&&(e.code||e.message)||''))?'Only the page owner can save.':'Could not save just now. Try again in a moment.'}
  mod.saving=false;renderMod()};
 const storeP=(async()=>{// local preview: this browser's storage; shared page: the artifact's db (owner writes, everyone reads)
  if(mod.local){try{mod.doc=JSON.parse(localStorage.getItem('wt-team-v1')||'null')}catch(e){}mod.readOk=mod.canSave=true;return}
- if(window.top===window&&!window.claude){mod.doc=window.WT_SAVED||null;return}// a top-level page (GitHub Pages) has no artifact runtime: use the line-up baked in at publish time (window.WT_SAVED), no waiting
+ if(mod.gh){let l=null;try{l=JSON.parse(localStorage.getItem(GH_KEY)||'null')}catch(e){}if(l&&typeof l==='object'&&!Array.isArray(l)){mod.doc=l;mod.mine=true}else mod.doc=window.WT_SAVED||null;mod.readOk=true;return}// a top-level page (GitHub Pages) has no artifact runtime: use the line-up baked in at publish time (window.WT_SAVED), no waiting
  for(let i=0;i<50&&!(window.claude&&typeof window.claude.use==='function');i++)await new Promise(r=>setTimeout(r,100));
  if(!(window.claude&&typeof window.claude.use==='function'))return;
  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
@@ -819,7 +823,7 @@ const storeP=(async()=>{// local preview: this browser's storage; shared page: t
    if(!s.metadata.fromCache){mod.readOk=true;clearTimeout(to);res()}
    if(team.length&&!s.metadata.hasPendingWrites&&!mod.saving&&!dirty().length)readSaved(mod.doc);else renderMod()},
   ()=>{clearTimeout(to);res();renderMod()})})})().catch(e=>console.warn('team settings',e));
-Promise.all([pplP,storeP]).then(()=>{fillWho();if(!dirty().length)readSaved(mod.doc);mBtn.hidden=!mod.canSave;renderMod()}).catch(()=>{});
+Promise.all([pplP,storeP]).then(()=>{fillWho();if(!dirty().length)readSaved(mod.doc);if(mod.gh&&bsOk)mod.canSave=true;mBtn.hidden=!mod.canSave;renderMod()}).catch(()=>{});
 
 /* ---------- labels + parts list ---------- */
 const labs=[];
@@ -1669,7 +1673,7 @@ $('#bsForm').onsubmit=async e=>{e.preventDefault();let h='';
  try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bsPw.value.trim()));h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
  catch(err){bsErr.textContent='This browser can’t check the password here.';return}
  if(h!==BS_HASH){bsErr.textContent='Wrong password, try again.';bsPw.select();return}
- bsOk=true;try{sessionStorage.setItem('wt-bs',BS_HASH)}catch(err){}bsDlg.hidden=true;setMode(false)};
+ bsOk=true;try{sessionStorage.setItem('wt-bs',BS_HASH)}catch(err){}bsDlg.hidden=true;if(mod.gh){mod.canSave=true;mBtn.hidden=false;renderMod()}setMode(false)};
 stageBtn.onclick=()=>{if(!STORY||mod.canSave||bsOk)setMode(!STORY);else bsOpen()};
 addEventListener('resize',measure);
 const horseP=loadGLB('horse');loadGLB('logo').then(g=>LOGO.build(g)).catch(e=>console.warn('logo',e));
