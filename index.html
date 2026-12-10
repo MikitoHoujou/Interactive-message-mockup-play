@@ -69,6 +69,16 @@ h1{margin:4px 0 6px;font-weight:800;font-size:clamp(26px,4.2vw,44px);line-height
 .mod .sw label{background:conic-gradient(#F7DDCB,#D49A74,#8D5837,#3D2217,#A86E48,#EFC7AA,#F7DDCB)}
 .mod .sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
 .mod .sw button:disabled,.mod .sw label:has(input:disabled){opacity:.35;cursor:default}
+.mod .cols{margin:12px 0 2px}
+.mod .cols .hd{display:flex;justify-content:space-between;align-items:baseline}
+.mod .cols .hd span{font-weight:600}
+.mod .crow{display:grid;grid-template-columns:84px 38px 1fr auto;align-items:center;gap:8px;margin:6px 0}
+.mod .crow .nm{font-weight:500;cursor:help}
+.mod .crow input[type=color]{width:38px;height:26px;padding:0;border:1.5px solid rgba(51,45,45,.45);border-radius:6px;background:none;cursor:pointer}
+.mod .crow input[type=color]:disabled{opacity:.35;cursor:default}
+.mod .crow .hx{font-size:11.5px;opacity:.65;font-variant-numeric:tabular-nums}
+.mod .crow button{font:inherit;font-size:12px;line-height:1;border:1.5px solid rgba(51,45,45,.3);background:var(--paper);color:var(--ink);border-radius:6px;padding:4px 7px;cursor:pointer}
+.mod .crow button:disabled{opacity:.3;cursor:default}
 @media (max-width:720px){.modbtn{top:max(14px,env(safe-area-inset-top))}.mod{left:12px;right:12px;width:auto;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px);max-height:52vh}}
 @media (max-width:720px){.hint{display:none}.sub{font-size:13px;max-width:300px}.lab{font-size:11px;padding:4px 7px}.lab strong{font-size:12px}.parts button{font-size:12px;padding:6px 10px 6px 8px}}
 @media (prefers-reduced-motion:reduce){.parts button{transition:none}}
@@ -138,7 +148,10 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
  <label class="row"><span>Head width</span><input type="range" id="mhw" min="0.75" max="1.25" step="0.01"><output id="mhwo">–</output></label>
  <label class="row"><span>Head height</span><input type="range" id="mhh" min="0.75" max="1.25" step="0.01"><output id="mhho">–</output></label>
  <label class="row"><span>Head depth</span><input type="range" id="mhdp" min="0.75" max="1.25" step="0.01"><output id="mhdpo">–</output></label>
+ <label class="row"><span>Shoulders</span><input type="range" id="mshd" min="0.8" max="1.3" step="0.01"><output id="mshdo">–</output></label>
+ <label class="row"><span>Leg length</span><input type="range" id="mleg" min="0.85" max="1.15" step="0.01"><output id="mlego">–</output></label>
  <div class="skin"><div class="hd"><span>Skin</span><output id="msko">–</output></div><div class="sw" id="msw" role="group" aria-label="Skin tone"></div></div>
+ <div class="cols"><div class="hd"><span>Hair &amp; clothes</span><output id="mcolo">–</output></div><div class="crows" id="mcrows" role="group" aria-label="Hair, clothes and shoe colours"></div></div>
  <div class="acts"><button type="button" class="b" id="mundo">Undo changes</button><button type="button" class="b" id="morig">Back to original</button></div>
  <div class="foot"><span id="mstat"></span><button type="button" class="b pri" id="msave">Save as default</button></div>
  <p class="small" id="mnote"></p>
@@ -602,18 +615,47 @@ function prepSkin(p){let mesh=p.mesh;if(!mesh)p.o.traverse(m=>{if(m.isSkinnedMes
  const out=new THREE.BufferAttribute(new Float32Array(n*4),4);mesh.geometry.setAttribute('color',out);
  let best=null,bc=0;for(const [k,c] of cnt)if(c>bc){bc=c;best=k}
  p.skn={C0,M,out,n,baseL:0};if(best){const [r,g,b]=best.split(',').map(x=>x/255);p.skn.baseL=lumL(r,g,b);p.sk0='#'+[r,g,b].map(c=>Math.round(l2s(c)*255).toString(16).padStart(2,'0')).join('').toUpperCase()}
- setSkin(p,null)}
-function setSkin(p,hex){const d=p.skn;if(!d)return;const {C0,M,out,n,baseL}=d,a=out.array,t=hex&&baseL>0?[1,3,5].map(i=>s2l(parseInt(hex.slice(i,i+2),16)/255)):null;
+ prepCols(p,mesh);setSkin(p,null)}
+// hair, clothes and shoes: each person's non-skin vertex colours are grouped by height on the body (hair / top / bottom / shoes) and by hue,
+// so one swatch recolours a whole group; the other shades in a group keep their brightness relative to the group's main colour (like skin does)
+const EMPTY=Object.freeze({}),clKey=c=>Object.keys(c||EMPTY).sort().map(k=>k+c[k]).join(),CLN=[['Hair','Head detail','Head detail 2'],['Top','Top 2','Top 3'],['Bottom','Bottom 2','Bottom 3'],['Shoes','Shoes 2','Shoes 3']],CLK=['hair','top','bottom','shoes'];
+const hex6=(r,g,b)=>'#'+[r,g,b].map(c=>Math.round(l2s(Math.min(1,Math.max(0,c)))*255).toString(16).padStart(2,'0')).join('').toUpperCase();
+function prepCols(p,mesh){const d=p.skn;if(!d||!mesh)return;const {C0,M,n}=d,P0=p.bld?p.bld.P0:null,pa=mesh.geometry.attributes.position,y=new Float32Array(n);let lo=1e9,hi=-1e9;
+ for(let i=0;i<n;i++){const v=P0?P0[i*3+1]:pa.getY(i);y[i]=v;if(v<lo)lo=v;if(v>hi)hi=v}if(!(hi>lo))return;
+ const band=i=>{const t=(y[i]-lo)/(hi-lo);return t>=0.86?0:t>=0.45?1:t>=0.13?2:3},keyOf=i=>Math.round(C0[i*3]*255)+','+Math.round(C0[i*3+1]*255)+','+Math.round(C0[i*3+2]*255);
+ const bm=[new Map(),new Map(),new Map(),new Map()];
+ for(let i=0;i<n;i++){if(M[i])continue;const k=keyOf(i),m=bm[band(i)];let e=m.get(k);if(!e){const r=C0[i*3],g=C0[i*3+1],b=C0[i*3+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),neu=mx-mn<0.12*mx+0.004;
+   let h=0;if(!neu){const dd=mx-mn;h=mx===r?((g-b)/dd+6)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60}e={r,g,b,neu,h,c:0};m.set(k,e)}e.c++}
+ const list=[],cof=new Map();
+ bm.forEach((m,bd)=>{const cs=[];for(const [k,e] of [...m].sort((a,b)=>b[1].c-a[1].c)){let c=cs.find(q=>q.main.neu===e.neu&&(e.neu||Math.min(Math.abs(q.main.h-e.h),360-Math.abs(q.main.h-e.h))<20));if(!c){c={main:e,n:0,keys:[]};cs.push(c)}c.n+=e.c;c.keys.push(k)}
+  cs.filter(c=>c.n>=50).sort((a,b)=>b.n-a.n).slice(0,3).forEach((c,j)=>{const idx=list.length,e=c.main;list.push({key:CLK[bd]+(j?j+1:''),label:CLN[bd][j],band:bd,main:[e.r,e.g,e.b],mainL:Math.max(1e-4,lumL(e.r,e.g,e.b)),hex0:hex6(e.r,e.g,e.b),n:c.n});for(const k of c.keys)cof.set(bd+'|'+k,idx)})});
+ const ci=new Int8Array(n).fill(-1),ratio=new Float32Array(n);
+ for(let i=0;i<n;i++){if(M[i])continue;const j=cof.get(band(i)+'|'+keyOf(i));if(j===undefined)continue;ci[i]=j;ratio[i]=Math.min(6,lumL(C0[i*3],C0[i*3+1],C0[i*3+2])/list[j].mainL)}
+ p.cc={list,ci,ratio,keys:list.map(c=>c.key)}}
+function paint(p){const d=p.skn;if(!d)return;const {C0,M,out,n,baseL}=d,a=out.array,hex=p.skHex,t=hex&&baseL>0?[1,3,5].map(i=>s2l(parseInt(hex.slice(i,i+2),16)/255)):null,cc=p.cc,cm=p.clMap||EMPTY,hl=p.hl===undefined?-1:p.hl;
+ const T=cc?cc.list.map(c=>cm[c.key]?[1,3,5].map(i=>s2l(parseInt(cm[c.key].slice(i,i+2),16)/255)):null):null;
  for(let i=0;i<n;i++){let r=C0[i*3],g=C0[i*3+1],b=C0[i*3+2];
-  if(t&&M[i]){const k=lumL(r,g,b)/baseL;r=Math.min(1,t[0]*k);g=Math.min(1,t[1]*k);b=Math.min(1,t[2]*k)}
+  if(M[i]){if(t){const k=lumL(r,g,b)/baseL;r=Math.min(1,t[0]*k);g=Math.min(1,t[1]*k);b=Math.min(1,t[2]*k)}}
+  else if(cc){const j=cc.ci[i];if(j>=0){const q=T[j];if(q){const k=cc.ratio[i];r=Math.min(1,q[0]*k);g=Math.min(1,q[1]*k);b=Math.min(1,q[2]*k)}if(j===hl){r=r*0.35+0.95*0.65;g=g*0.35+0.3*0.65;b=b*0.35+0.02*0.65}}}
   a[i*4]=r;a[i*4+1]=g;a[i*4+2]=b;a[i*4+3]=1}
  out.needsUpdate=true}
-const sDef=p=>({h:Math.round(p.H*200)/2,b:BUILD0[p.id]||0,hw:1,hh:1,hdp:1,sk:null});// height in cm (half-cm steps), build, head width / height / depth, skin tone (null = their own)
+function setSkin(p,hex){p.skHex=hex;paint(p)}
+function setCols(p,cl){p.clMap=cl;paint(p)}
+function setHl(p,j){if(p.hl===j)return;p.hl=j;paint(p)}
+const sDef=p=>({h:Math.round(p.H*200)/2,b:BUILD0[p.id]||0,hw:1,hh:1,hdp:1,sk:null,sw:1,lg:1,cl:{}});// height in cm (half-cm steps), build, head width / height / depth, skin tone (null = their own), shoulder width, leg length, hair / clothes colours
 function headAxes(p){const h=p.B.head;if(!h)return null;const e=new THREE.Matrix4().makeRotationFromQuaternion(h.wr).elements;// which of the head bone's own axes points along the person's x, y, z
  return [0,1,2].map(a=>{let bj=0,bv=-1;for(let j=0;j<3;j++){const v=Math.abs(e[j*4+a]);if(v>bv){bv=v;bj=j}}return bj})}
-function applyP(p,s){const k=s.h/100/p.H,sk=s.sk||null;p.cur={h:s.h,b:s.b,hw:s.hw,hh:s.hh,hdp:s.hdp,sk};p.o.scale.copy(p.s0).multiplyScalar(k);if(p.bA!==s.b){setBuild(p,s.b);p.bA=s.b}
+// shoulders and legs: the pose code only writes bone rotations, so bone positions are free to move: the upper arms slide out or in along the shoulder line,
+// the knees and ankles slide along the leg (the person is lowered or lifted so the feet stay on the ground; Height always means the whole person)
+function prepShape(p){const B=p.B,o=p.o;if(!B.upperarmL||!B.upperarmR||!B.shinL||!B.shinR||!B.footL||!B.footR||!B.hips)return;o.updateMatrixWorld(true);const inv=o.matrixWorld.clone().invert(),sx=Math.abs(B.upperarmL.pos.x);
+ const arm=['L','R'].map(S=>{const e=B['upperarm'+S],pm=new THREE.Matrix4().multiplyMatrices(inv,e.b.parent.matrixWorld),R=new THREE.Matrix3().setFromMatrix4(pm).invert();return {b:e.b,p0:e.b.position.clone(),d:new V3(Math.sign(e.pos.x||1)*sx,0,0).applyMatrix3(R)}});
+ p.shp={arm,leg:['L','R'].flatMap(S=>[B['shin'+S],B['foot'+S]]).map(e=>({b:e.b,p0:e.b.position.clone()})),LL:B.hips.pos.y-B.footL.pos.y}}
+function applyP(p,s){const sw=s.sw===undefined?1:s.sw,lg=s.lg===undefined?1:s.lg,cl=s.cl||EMPTY,sh=p.shp,Le=sh?(lg-1)*sh.LL*p.s0.y:0,He=p.H+Le,k=s.h/100/He,sk=s.sk||null;
+ p.cur={h:s.h,b:s.b,hw:s.hw,hh:s.hh,hdp:s.hdp,sk,sw,lg,cl};p.o.scale.copy(p.s0).multiplyScalar(k);p.o.position.y=Le*k;if(p.bA!==s.b){setBuild(p,s.b);p.bA=s.b}
+ if(sh){for(const a of sh.arm)a.b.position.copy(a.p0).addScaledVector(a.d,sw-1);for(const l of sh.leg)l.b.position.copy(l.p0).multiplyScalar(lg)}
  if(p.skA!==sk){setSkin(p,sk);p.skA=sk}
- if(p.B.head){const ax=p.hax||(p.hax=headAxes(p)),v=[1,1,1];v[ax[0]]=s.hw;v[ax[1]]=s.hh;v[ax[2]]=s.hdp;p.B.head.b.scale.set(v[0],v[1],v[2])}p.px.scale.y=k;p.px.position.y=p.H*k/2;if(p.mesh)p.mesh.boundingBox=null}
+ const ck=clKey(cl);if(p.clA!==ck){setCols(p,cl);p.clA=ck}
+ if(p.B.head){const ax=p.hax||(p.hax=headAxes(p)),v=[1,1,1];v[ax[0]]=s.hw;v[ax[1]]=s.hh;v[ax[2]]=s.hdp;p.B.head.b.scale.set(v[0],v[1],v[2])}p.px.scale.y=k*He/p.H;p.px.position.y=He*k/2;if(p.mesh)p.mesh.boundingBox=null}
 const ROWS=[11,12,11],ROW0=[0,11,23],slot=m=>[...Array(m).keys()].map(j=>j-(m-1)/2).sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);
 function layoutTeam(){// group photo: tallest at the back, tallest in the middle of each row (ties keep the rank order)
  const list=[...team].sort((a,b)=>(b.cur.h-a.cur.h)||(RANK.indexOf(a.id)-RANK.indexOf(b.id)));
@@ -628,7 +670,7 @@ const pplP=loadGLB('team').then(g=>{const src={};for(const n of g.scene.children
   const inner=new Group();inner.add(o);const w=new Group();w.add(inner);const nm=NAMES[id]||'Person '+id;w.userData.piece=nm;
   const px=new Mesh(new THREE.BoxGeometry(0.55,H,0.4),proxyMat);px.position.y=H/2;px.visible=false;px.userData.piece=nm;w.add(px);
   const p={id,nm,o,inner,w,px,B,H,drop,s0:o.scale.clone(),ph:r()*20,wave:-1,next:4+r()*20};px.userData.person=p;team.push(p);
-  prepBuild(p);prepSkin(p);place('people',w,0,0,0,nm);p.sh=shadow(PANELS.people.c[0],PANELS.people.c[1],0.8,0.6);p.saved=sDef(p);applyP(p,p.saved)});
+  prepBuild(p);prepSkin(p);prepShape(p);place('people',w,0,0,0,nm);p.sh=shadow(PANELS.people.c[0],PANELS.people.c[1],0.8,0.6);p.saved=sDef(p);applyP(p,p.saved)});
  layoutTeam()});
 // pose the team every frame: rotations are written in the person's own space (Y up, facing +Z, their left is +X) and turned into each bone's frame
 const QA=new THREE.Quaternion(),QB=new THREE.Quaternion(),QR=new THREE.Quaternion(),AXS={x:new V3(1,0,0),y:new V3(0,1,0),z:new V3(0,0,1)},WALK=location.search.includes('walk');let tTeam=0;
@@ -674,10 +716,10 @@ Promise.all([pplP,aniP]).then(()=>{const p=team.find(q=>q.id==='12'),z0=ANI&&ANI
 Promise.allSettled([carP,pplP,aniP]).then(rs=>{$('#load').classList.add('gone');const bad=rs.filter(r=>r.status==='rejected');if(bad.length){const n=$('#note');n.style.display='block';n.textContent='Some models could not load: '+bad.map(b=>b.reason.message).join(', ')}frameAll(true)});
 
 /* ---------- modify people: height, build and head size per person, saved as the page's default (the owner edits; everyone sees the saved line-up) ---------- */
-const mod={open:false,sel:null,canSave:false,readOk:false,ref:null,doc:null,msg:'',saving:false,local:/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)};
+const mod={open:false,sel:null,colP:null,cols:[],canSave:false,readOk:false,ref:null,doc:null,msg:'',saving:false,local:/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)};
 const ringG=new Group(),ring=new Mesh(new THREE.RingGeometry(0.36,0.42,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col(PAL.orange)}));
 ring.raycast=()=>{};ringG.add(ring);ringG.visible=false;root.add(ringG);noInk.push(ring);
-const mBtn=$('#modbtn'),mPanel=$('#mod'),mWho=$('#mwho'),mH=$('#mh'),mB=$('#mb'),mHw=$('#mhw'),mHh=$('#mhh'),mHdp=$('#mhdp'),mUndo=$('#mundo'),mOrig=$('#morig'),mSave=$('#msave'),mSw=$('#msw');
+const mBtn=$('#modbtn'),mPanel=$('#mod'),mWho=$('#mwho'),mH=$('#mh'),mB=$('#mb'),mHw=$('#mhw'),mHh=$('#mhh'),mHdp=$('#mhdp'),mShd=$('#mshd'),mLeg=$('#mleg'),mCr=$('#mcrows'),mUndo=$('#mundo'),mOrig=$('#morig'),mSave=$('#msave'),mSw=$('#msw');
 const swB=[null,...SKT].map((h,i)=>{const b=document.createElement('button');b.type='button';b.dataset.sk=h||'';
  if(h){b.style.background=h;b.title=`Tone ${i} of ${SKT.length}`;b.setAttribute('aria-label',`Skin tone ${i} of ${SKT.length}${i===1?', lightest':i===SKT.length?', deepest':''}`)}else{b.className='orig';b.title='Their original tone';b.setAttribute('aria-label','Original skin tone')}
  mSw.appendChild(b);return b});
@@ -686,31 +728,46 @@ function setSk(v){const p=mod.sel;if(!p||!p.skn)return;applyP(p,{...p.cur,sk:v})
 for(const b of swB)b.onclick=()=>setSk(b.dataset.sk||null);
 mSkC.addEventListener('input',()=>setSk(hexOk(mSkC.value)));
 const num=(v,lo,hi,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
-const same=(a,b)=>a.h===b.h&&a.b===b.b&&a.hw===b.hw&&a.hh===b.hh&&a.hdp===b.hdp&&(a.sk||null)===(b.sk||null);
+const same=(a,b)=>a.h===b.h&&a.b===b.b&&a.hw===b.hw&&a.hh===b.hh&&a.hdp===b.hdp&&(a.sk||null)===(b.sk||null)&&(a.sw??1)===(b.sw??1)&&(a.lg??1)===(b.lg??1)&&clKey(a.cl)===clKey(b.cl);
 const dirty=()=>team.filter(p=>p.cur&&!same(p.cur,p.saved));
-function readSaved(d){// saved doc: {v:1, people:{id:{h (cm), b, hw, hh, hdp, sk}}} (an older save has one head size, hd); it is shared data, so every value is checked and clamped
+const clOk=(p,c)=>{const o={};if(c&&typeof c==='object')for(const k of p.cc?p.cc.keys:[])if(Object.prototype.hasOwnProperty.call(c,k)&&hexOk(c[k]))o[k]=hexOk(c[k]);return o};
+function readSaved(d){// saved doc: {v:1, people:{id:{h (cm), b, hw, hh, hdp, sk, sw (shoulders), lg (legs), cl:{hair, top, bottom, shoes...: '#RRGGBB'}}}} (an older save has one head size, hd and none of the last three); it is shared data, so every value is checked and clamped
  const ps=d&&typeof d.people==='object'&&d.people?d.people:{};
  for(const p of team){const s=Object.prototype.hasOwnProperty.call(ps,p.id)?ps[p.id]:null,o=sDef(p);
   const hd0=s&&typeof s==='object'?num(s.hd,0.75,1.25,1):1,hv=(v)=>num(v===undefined?hd0:v,0.75,1.25,1);
-  p.saved=s&&typeof s==='object'?{h:num(s.h,140,205,o.h),b:num(s.b,-1.5,4,o.b),hw:hv(s.hw),hh:hv(s.hh),hdp:hv(s.hdp),sk:hexOk(s.sk)}:o;applyP(p,p.saved)}
+  p.saved=s&&typeof s==='object'?{h:num(s.h,140,205,o.h),b:num(s.b,-1.5,4,o.b),hw:hv(s.hw),hh:hv(s.hh),hdp:hv(s.hdp),sk:hexOk(s.sk),sw:num(s.sw,0.8,1.3,1),lg:num(s.lg,0.85,1.15,1),cl:clOk(p,s.cl)}:o;applyP(p,p.saved)}
  layoutTeam();renderMod()}
-function docOut(){const people={};for(const p of team){const s=p.cur;if(!same(s,sDef(p))){people[p.id]={h:s.h,b:s.b,hw:s.hw,hh:s.hh,hdp:s.hdp};if(s.sk)people[p.id].sk=s.sk}}return {v:1,people}}
+function docOut(){const people={};for(const p of team){const s=p.cur;if(!same(s,sDef(p))){people[p.id]={h:s.h,b:s.b,hw:s.hw,hh:s.hh,hdp:s.hdp};if(s.sk)people[p.id].sk=s.sk;if(s.sw!==1)people[p.id].sw=s.sw;if(s.lg!==1)people[p.id].lg=s.lg;if(Object.keys(s.cl).length)people[p.id].cl={...s.cl}}}return {v:1,people}}
 function selectP(p){mod.sel=p||null;ringG.visible=mod.open&&!!p;if(p){p.w.updateWorldMatrix(true,false);p.w.getWorldPosition(ringG.position);ringG.position.y=0.02}renderMod()}
 function fillWho(){mWho.textContent='';const o0=document.createElement('option');o0.value='';o0.textContent='Choose someone…';mWho.appendChild(o0);
  for(const p of [...team].sort((a,b)=>a.nm.localeCompare(b.nm))){const o=document.createElement('option');o.value=p.id;o.textContent=p.nm;mWho.appendChild(o)}}
+function buildCols(p){mCr.textContent='';if(mod.colP&&mod.colP!==p)setHl(mod.colP,-1);mod.colP=p;mod.cols=[];if(!p||!p.cc)return;
+ p.cc.list.forEach((c,j)=>{const row=document.createElement('div');row.className='crow';
+  const nm=document.createElement('span');nm.className='nm';nm.textContent=c.label;nm.title='Hover (or tap) to see where this colour is';
+  const inp=document.createElement('input');inp.type='color';inp.setAttribute('aria-label',c.label+' colour');
+  const hx=document.createElement('span');hx.className='hx';
+  const rb=document.createElement('button');rb.type='button';rb.textContent='↺';rb.title='Back to their original '+c.label.toLowerCase();rb.setAttribute('aria-label','Reset '+c.label.toLowerCase()+' colour');
+  const set=v=>{const q=mod.sel;if(!q||q!==mod.colP)return;const cl={...q.cur.cl};if(v)cl[c.key]=v;else delete cl[c.key];applyP(q,{...q.cur,cl});mod.msg='';renderMod()};
+  inp.addEventListener('input',()=>set(hexOk(inp.value)));rb.onclick=()=>set(null);
+  let tm=0;nm.addEventListener('pointerenter',()=>setHl(p,j));nm.addEventListener('pointerleave',()=>{clearTimeout(tm);setHl(p,-1)});
+  nm.addEventListener('click',()=>{setHl(p,j);clearTimeout(tm);tm=setTimeout(()=>setHl(p,-1),1100)});
+  row.append(nm,inp,hx,rb);mCr.appendChild(row);mod.cols.push({c,inp,hx,rb})})}
 function renderMod(){const dl=dirty();mBtn.textContent=dl.length?`Modify people · ${dl.length} unsaved`:'Modify people';
- if(!mod.open)return;const p=mod.sel;mWho.value=p?p.id:'';for(const el of [mH,mB,mHw,mHh,mHdp,mUndo,mOrig])el.disabled=!p;
- if(p){mH.value=p.cur.h;mB.value=p.cur.b;mHw.value=p.cur.hw;mHh.value=p.cur.hh;mHdp.value=p.cur.hdp;mUndo.disabled=same(p.cur,p.saved);mOrig.disabled=same(p.cur,sDef(p))}
+ if(!mod.open)return;const p=mod.sel;mWho.value=p?p.id:'';for(const el of [mH,mB,mHw,mHh,mHdp,mShd,mLeg,mUndo,mOrig])el.disabled=!p;
+ if(mod.colP!==p)buildCols(p);
+ if(p){mH.value=p.cur.h;mB.value=p.cur.b;mHw.value=p.cur.hw;mHh.value=p.cur.hh;mHdp.value=p.cur.hdp;mShd.value=p.cur.sw;mLeg.value=p.cur.lg;mUndo.disabled=same(p.cur,p.saved);mOrig.disabled=same(p.cur,sDef(p))}
  const sk=p?p.cur.sk:null,canSk=!!(p&&p.skn&&p.skn.baseL>0),cust=!!(sk&&!SKT.includes(sk));
  for(const b of swB){b.disabled=!canSk;b.setAttribute('aria-pressed',canSk&&(b.dataset.sk||null)===sk)}
  swB[0].style.background=canSk?p.sk0:'';mSkC.disabled=!canSk;mSkL.classList.toggle('on',canSk&&cust);mSkL.style.background=canSk&&cust?sk:'';if(canSk)mSkC.value=(sk||p.sk0).toLowerCase();
  $('#msko').textContent=!p?'–':!canSk?'not found':!sk?'original':cust?sk:`tone ${SKT.indexOf(sk)+1} of ${SKT.length}`;
- $('#mho').textContent=p?p.cur.h.toFixed(1)+' cm':'–';$('#mbo').textContent=p?(p.cur.b===0?'standard':(p.cur.b>0?'+':'−')+Math.abs(p.cur.b).toFixed(1)):'–';for(const [id,k] of [['#mhwo','hw'],['#mhho','hh'],['#mhdpo','hdp']])$(id).textContent=p?Math.round(p.cur[k]*100)+'%':'–';
+ for(const q of mod.cols||[]){const v=p.cur.cl[q.c.key];q.inp.value=(v||q.c.hex0).toLowerCase();q.hx.textContent=v?v:'original';q.rb.disabled=!v}
+ $('#mcolo').textContent=!p?'–':!(p.cc&&p.cc.list.length)?'not found':Object.keys(p.cur.cl).length?`${Object.keys(p.cur.cl).length} changed`:'original';
+ $('#mho').textContent=p?p.cur.h.toFixed(1)+' cm':'–';$('#mbo').textContent=p?(p.cur.b===0?'standard':(p.cur.b>0?'+':'−')+Math.abs(p.cur.b).toFixed(1)):'–';for(const [id,k] of [['#mhwo','hw'],['#mhho','hh'],['#mhdpo','hdp'],['#mshdo','sw'],['#mlego','lg']])$(id).textContent=p?Math.round(p.cur[k]*100)+'%':'–';
  $('#mstat').textContent=mod.saving?'Saving…':dl.length?(dl.length===1?dl[0].nm+' changed':`${dl.length} people changed`):'Everything saved';
  mSave.disabled=mod.saving||!dl.length||!mod.canSave||!mod.readOk;
  $('#mnote').textContent=mod.msg||(mod.local?'Local preview: saves in this browser only.':!mod.canSave?'Only the page owner can save.':!mod.readOk?'Still loading the saved settings, so saving waits.':'Saving sets the default for everyone who opens this page. The line-up re-sorts by height.')}
-function edit(){const p=mod.sel;if(!p)return;applyP(p,{h:num(mH.value,140,205,p.cur.h),b:num(mB.value,-1.5,4,p.cur.b),hw:num(mHw.value,0.75,1.25,p.cur.hw),hh:num(mHh.value,0.75,1.25,p.cur.hh),hdp:num(mHdp.value,0.75,1.25,p.cur.hdp),sk:p.cur.sk});mod.msg='';renderMod()}
-for(const el of [mH,mB,mHw,mHh,mHdp])el.addEventListener('input',edit);
+function edit(){const p=mod.sel;if(!p)return;applyP(p,{h:num(mH.value,140,205,p.cur.h),b:num(mB.value,-1.5,4,p.cur.b),hw:num(mHw.value,0.75,1.25,p.cur.hw),hh:num(mHh.value,0.75,1.25,p.cur.hh),hdp:num(mHdp.value,0.75,1.25,p.cur.hdp),sk:p.cur.sk,sw:num(mShd.value,0.8,1.3,p.cur.sw),lg:num(mLeg.value,0.85,1.15,p.cur.lg),cl:p.cur.cl});mod.msg='';renderMod()}
+for(const el of [mH,mB,mHw,mHh,mHdp,mShd,mLeg])el.addEventListener('input',edit);
 mWho.addEventListener('change',()=>selectP(team.find(p=>p.id===mWho.value)));
 mUndo.onclick=()=>{const p=mod.sel;if(p){applyP(p,p.saved);mod.msg='';renderMod()}};
 mOrig.onclick=()=>{const p=mod.sel;if(p){applyP(p,sDef(p));mod.msg='';renderMod()}};
