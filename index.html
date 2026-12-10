@@ -881,6 +881,7 @@ function pineLo(){const k=new Kit();k.rod(PAL.bark,[0,0,0],[0,0.3,0],0.03,5,{fla
 const CLR=[[13,31,8],[-56.5,-35.5,12],[-44,-63,18],[-82,-50,11],[-30,31,14],[-44,28,11],[-17,28,10],[-12,24,8]];
 const inClr=(x,z,pad=0)=>{for(const [cx,cz,r] of CLR)if((x-cx)**2+(z-cz)**2<(r+pad)**2)return true;return false};
 const inPlaza=(x,z,pad=0)=>Math.abs(x-1)<17+pad&&Math.abs(z-9)<16+pad;
+const NEAR=[];// scattered trees, bushes and rocks that shrink away from the chase camera (see fadeNear)
 {const VAR={rt:[roundTree(1,3),roundTree(1,7),roundTree(1,12)],pn:[pine(1)],lo:[lolly(5),lolly(9)],pl:[pineLo()],bu:[bush(21,false),bush(22,true),bush(23,false)],rk:[rock(41,1),rock(44,1)],gr:[grass(51),grass(57)],
   fl:[PAL.pink,PAL.yellow,PAL.white,PAL.purple,PAL.orange].map((h,i)=>flowerPatch(h,80+i,3,0.5))};
  const PL={};for(const k in VAR)PL[k]=VAR[k].map(()=>[]);
@@ -898,10 +899,14 @@ const inPlaza=(x,z,pad=0)=>Math.abs(x-1)<17+pad&&Math.abs(z-9)<16+pad;
  pass(-150,120,-150,120,4.2,(x,z)=>{if(hillR(x,z)>0.85)return;const dt=dTo(x,z,TRs),mead=dt<17&&aNear(x,z,TRs)<aM;if(r()>(mead?0.5:0.06)*QN)return;
   if(inPlaza(x,z,-1)||lakeD(x,z)<1.05||dt<1.6||dTo(x,z,RDs)<3.4||dRiv(x,z)<4.5)return;put('fl',Math.floor(r()*r()*5.2)%5,x,z,r()*6,1.2+r()*0.5)});
  for(const k in VAR)VAR[k].forEach((kit,v)=>{const mats=PL[k][v];if(!mats.length)return;
-  for(const {hex,o,list} of kit.m.values()){const im=new THREE.InstancedMesh(mergeGeometries(list,false),tm(hex,o),mats.length);mats.forEach((m,i)=>im.setMatrixAt(i,m));im.computeBoundingSphere();im.raycast=()=>{};storyRoot.add(im)}})}
+  const ims=[];for(const {hex,o,list} of kit.m.values()){const im=new THREE.InstancedMesh(mergeGeometries(list,false),tm(hex,o),mats.length);mats.forEach((m,i)=>im.setMatrixAt(i,m));im.computeBoundingSphere();im.raycast=()=>{};storyRoot.add(im);ims.push(im)}
+  if(k!=='gr'&&k!=='fl'){const n=mats.length,P=[],Q=[],S=[];for(const m of mats){const p=new V3(),q=new THREE.Quaternion(),sc=new V3();m.decompose(p,q,sc);P.push(p);Q.push(q);S.push(sc.x)}NEAR.push({ims,P,Q,S,f:new Float32Array(n).fill(1),hot:0})}})}
 // mountains on the horizon, a few with snow; clouds drifting over
 {const k=new Kit(),r=rng(404),N=38,hx=['#7FA08E','#8EA9B8','#9DB1C6','#86A39A'];
- for(let i=0;i<N;i++){const a=i/N*Math.PI*2+r()*0.12,R=262+r()*70,H=50+r()*95,B=H*1.05+r()*40,x=VC.x+Math.cos(a)*R*1.05,z=VC.z+Math.sin(a)*R*0.95,ry=r()*3,zs=0.8+r()*0.4;
+ for(let i=0;i<N;i++){const a=i/N*Math.PI*2+r()*0.12,R=262+r()*70,H=50+r()*95,B0=H*1.05+r()*40,x0=VC.x+Math.cos(a)*R*1.05,z0=VC.z+Math.sin(a)*R*0.95,ry=r()*3,zs=0.8+r()*0.4;
+  // keep every mountain's foot outside the valley (255 from its centre): the widest ones used to spread across the east hills and rise through the road
+  const bm=Math.max(1,zs),mx=x0-VC.x,mz=z0-VC.z,MD=Math.hypot(mx,mz);let B=B0,x=x0,z=z0;
+  if(MD-B*bm<255){B=Math.max(0.8*H,(MD-255)/bm);if(MD-B*bm<255){const D2=255+B*bm;x=VC.x+mx/MD*D2;z=VC.z+mz/MD*D2}}
   k.add(new THREE.ConeGeometry(B,H,7,1),hx[i%4],{flat:true},X([x,H/2-6,z],[0,ry,0],[1,1,zs]));
   if(H>105)k.add(new THREE.ConeGeometry(B*0.3*1.04,H*0.3,7,1),'#F4F6F8',{flat:true},X([x,H-6-H*0.15+0.3,z],[0,ry,0],[1,1,zs]))}
  storyRoot.add(k.group('Mountains'))}
@@ -1230,10 +1235,10 @@ const CAR=(()=>{const t=RD.tan(RD.L),hr=Math.atan2(t.x,t.z),end=RD.at(RD.L).clon
  return {end,t,hr,h,boot:[end.x+rx*2.9,end.z+rz*2.9]}})();
 // where the car is at scroll u: o.p position, o.h body heading, o.mh heading of travel, o.roll lean in the spin
 function carPose(u,o){const L0=RD.L-22;
- if(u<1.44){const k=clamp01((u-0.86)/0.58),a=L0*k*k*(2-k);RD.at(a,o.p);const tg=RD.tan(a);o.mh=o.h=Math.atan2(tg.x,tg.z);o.roll=0;return o}
+ if(u<1.44){const k=clamp01((u-0.86)/0.58),a=L0*k*k*(2-k);RD.at(a,o.p);const tg=RD.tan(a);o.mh=o.h=Math.atan2(tg.x,tg.z);o.roll=0;o.s=a;return o}
  const k=clamp01((u-1.44)/0.14),sd=L0+24*(1-(1-k)*(1-k));
  if(sd<=RD.L){RD.at(sd,o.p);const tg=RD.tan(sd);o.mh=Math.atan2(tg.x,tg.z)}else{RD.at(RD.L,o.p).addScaledVector(CAR.t,sd-RD.L);o.mh=CAR.hr}
- const off=Math.sin(Math.PI*k)*1.4;o.p.x+=Math.cos(o.mh)*off;o.p.z-=Math.sin(o.mh)*off;o.h=lerp(o.mh,CAR.h,ss(0,0.9,k));o.roll=Math.sin(Math.PI*k)*0.07;return o}
+ const off=Math.sin(Math.PI*k)*1.4;o.p.x+=Math.cos(o.mh)*off;o.p.z-=Math.sin(o.mh)*off;o.h=lerp(o.mh,CAR.h,ss(0,0.9,k));o.roll=Math.sin(Math.PI*k)*0.07;o.s=sd;return o}
 const SH0=[13,31],SHP=mkPath([[13,31],[11,27],[8,23.5],[5,21.6],[2.6,21.2]]);
 const DUSTN=16,_dz={p:new V3()},DUST=(()=>{const k=new Kit();k.blob('#EEE7DB',0.55,[0,0,0],[1,0.8,1],[0,0,0],1);return IK(k,DUSTN)})();
 let TAILB=20;const smixers=[];let ACTR=null;
@@ -1295,7 +1300,22 @@ function buildActors(carSrc){const r=rng(99),A={car:null,sheep:null,flock:[],pet
    for(let k=0;k<I.length;k+=3){const a=I[k],b=I[k+1],c=I[k+2];(isH((P.getY(a)+P.getY(b)+P.getY(c))/3,(P.getZ(a)+P.getZ(b)+P.getZ(c))/3)?hat:keep).push(a,b,c)}
    if(!hat.length)continue;const gk=g.clone();gk.setIndex(keep);m.geometry=gk;const gh=g.clone();gh.setIndex(hat);gh.translate(0,-hy,-hz);
    const pv=new THREE.Object3D();pv.position.copy(m.position);pv.quaternion.copy(m.quaternion);pv.scale.copy(m.scale);m.parent.add(pv);
-   const hp=new THREE.Object3D();hp.position.set(0,hy,hz);pv.add(hp);const hm=new Mesh(gh,m.material);hm.userData.piece='Alphard (white)';hp.add(hm);A.car.hp.push(hp);}}
+   const hp=new THREE.Object3D();hp.position.set(0,hy,hz);pv.add(hp);const hm=new Mesh(gh,m.material);hm.userData.piece='Alphard (white)';hp.add(hm);A.car.hp.push(hp);}
+  // the wheels: each tyre and rim (4 loose pieces in the tyre mesh 'shader0_5' and the rim mesh 'shader0_4') is lifted onto a hub at its centre, so it rolls with the car
+  A.car.wheels=[];A.car.wr=0.34;
+  {const hubs=new Map(),cut=(m,tyre)=>{const g=m.geometry,P=g.attributes.position,I=g.index.array,key=new Map(),id=new Int32Array(P.count);let nv=0;
+    for(let i=0;i<P.count;i++){const k=Math.round(P.getX(i)*5000)+','+Math.round(P.getY(i)*5000)+','+Math.round(P.getZ(i)*5000);let q=key.get(k);if(q===undefined){q=nv++;key.set(k,q)}id[i]=q}
+    const par=new Int32Array(nv).map((_,i)=>i),f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+    for(let k=0;k<I.length;k+=3){const a=f(id[I[k]]);par[f(id[I[k+1]])]=a;par[f(id[I[k+2]])]=a}
+    const comps=new Map();for(let k=0;k<I.length;k+=3){const r=f(id[I[k]]);let c=comps.get(r);if(!c){c={ix:[],min:[1e9,1e9,1e9],max:[-1e9,-1e9,-1e9]};comps.set(r,c)}c.ix.push(I[k],I[k+1],I[k+2]);
+     for(let j=0;j<3;j++){const v=I[k+j],xs=[P.getX(v),P.getY(v),P.getZ(v)];for(let q=0;q<3;q++){c.min[q]=Math.min(c.min[q],xs[q]);c.max[q]=Math.max(c.max[q],xs[q])}}}
+    for(const c of comps.values()){const cx=(c.min[0]+c.max[0])/2,cy=(c.min[1]+c.max[1])/2,cz=(c.min[2]+c.max[2])/2,hk=(cx>0?1:0)+(cz>0?2:0);let h=hubs.get(hk);
+     if(!h){if(!tyre)continue;const pv=new THREE.Object3D();pv.position.copy(m.position);pv.quaternion.copy(m.quaternion);pv.scale.copy(m.scale);m.parent.add(pv);
+      const hub=new THREE.Object3D();hub.position.set(0,cy,cz);pv.add(hub);h={hub,cy,cz};hubs.set(hk,h);A.car.wheels.push(hub);
+      w.updateMatrixWorld(true);A.car.wr=Math.max(0.05,(c.max[1]-c.min[1])/2*m.getWorldScale(new V3()).y)}
+     const gw=g.clone();gw.setIndex(c.ix);gw.translate(0,-h.cy,-h.cz);const wm=new Mesh(gw,m.material);wm.userData.piece='Alphard (white)';h.hub.add(wm)}
+    m.visible=false};
+   const tm5=w.getObjectByName('shader0_5'),rm4=w.getObjectByName('shader0_4');if(tm5&&rm4){cut(tm5,true);cut(rm4,false)}}}
  // the team: a shuffled walking order, a spot in the crowd by the car, on the film set, on the shore and in the photo
  const order=team.map((p,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
  const cl=[];for(let rr=0;rr<5;rr++)for(let c=0;c<7;c++)cl.push([2.4+(c-3)*1.12+(rr%2)*0.4+(r()-.5)*0.3,15.0+rr*1.05+(r()-.5)*0.25]);
@@ -1355,7 +1375,9 @@ function shdA(a,y,w,d){const gy=groundY(a.sp.x,a.sp.z),k=1-0.6*ss(0,20,y-gy);shd
 function actors(dt,t,u,A){const R=ACTR;shdN=0;
  // the Alphard winds down the road and parks by the plaza
  if(R.car){const c=carPose(u,R.car.pz),p=c.p,h=c.h,fx=Math.sin(h),fz=Math.cos(h),hf=hgt(p.x+fx*2,p.z+fz*2),hb=hgt(p.x-fx*2,p.z-fz*2);
-  R.car.w.position.set(p.x,(hf+hb)/2,p.z);R.car.w.rotation.set(-Math.atan2(hf-hb,4),h,c.roll,'YXZ');R.car.sh.position.set(p.x,(hf+hb)/2+0.04,p.z);R.car.sh.rotation.y=h;R.car.sh.scale.set(2.6,1,5.6);R.car.pos=p;R.car.h=h;R.car.mh=c.mh;
+  {const sp=c.s/R.car.wr;for(const hub of R.car.wheels||[])hub.rotation.x=sp}// the wheels roll as far as the car has gone
+  const cy=(hf+hb)/2+0.07,pt=-Math.atan2(hf-hb,4);// the road surface lies 0.09 above the ground, so the tyres ride on it and the shadow lies on it, tilted with the car (flat and below the road, its edge showed through as a thin dark line on the slopes)
+  R.car.w.position.set(p.x,cy,p.z);R.car.w.rotation.set(pt,h,c.roll,'YXZ');R.car.sh.position.set(p.x,cy+0.08,p.z);R.car.sh.rotation.set(pt,h,0,'YXZ');R.car.sh.scale.set(2.6,1,5.6);R.car.pos=p;R.car.h=h;R.car.mh=c.mh;
   // the hatch swings up with a little bounce once the car stops, and shuts when the last cat is out
   const ko=clamp01((u-1.58)/0.05),th=(1.3*(1-Math.pow(1-ko,3))+0.1*Math.sin(Math.PI*ko))*(1-ss(1.95,2.0,u));for(const hp of R.car.hp)hp.rotation.x=th;
   // dust from the back wheels while it spins
@@ -1413,7 +1435,9 @@ const fl=(lx,ly,lz,tx,ty,tz)=>{const [x,z]=fLoc(lx,lz),[a,b]=fLoc(tx,tz);return 
 const fol=(side,back,up,mid,ly)=>{const P=new V3(),T=new V3();return u=>{const a=Aof(u)-mid,p=TR.at(a),t=TR.tan(a),g=hgt(p.x,p.z),cx=p.x-t.x*back-t.z*side,cz=p.z-t.z*back+t.x*side;
  P.set(cx,Math.max(g,hgt(cx,cz))+up,cz);T.set(p.x,g+ly,p.z);return [P,T]}};
 const chase=(()=>{const P=new V3(),T=new V3();return ()=>{const c=ACTR&&ACTR.car;if(!c||!c.pos)return [P.set(150,40,90),T.set(150,0,46)];const fx_=Math.sin(c.mh??c.h),fz=Math.cos(c.mh??c.h),p=c.pos,g=hgt(p.x,p.z);
- P.set(p.x-fx_*11+fz*4.5,g+4.6,p.z-fz*11-fx_*4.5);T.set(p.x+fx_*6,g+1.0,p.z+fz*6);return [P,T]}})();
+ // the camera rides on whichever side of the road is lower (a hillside beside the road must never fill the frame), easing across when the sides match
+ const ha=hgt(p.x-fx_*11+fz*4.5,p.z-fz*11-fx_*4.5),hb=hgt(p.x-fx_*11-fz*4.5,p.z-fz*11+fx_*4.5),sd=lerp(4.5,-4.5,ss(-2.5,2.5,ha-hb));
+ P.set(p.x-fx_*11+fz*sd,g+4.6,p.z-fz*11-fx_*sd);T.set(p.x+fx_*6,g+1.0,p.z+fz*6);return [P,T]}})();
 // ride along with the balloon flock: side (+ right of travel), back (behind the flock centre), up, how far ahead to look
 const flo=(side,back,up,ahead,ly=-2)=>{const P=new V3(),T=new V3(),c=new V3(),g=new V3();return u=>{FLY.at(ss(6.1,6.36,u),c,g);const cx=c.x-g.x*back-g.z*side,cz=c.z-g.z*back+g.x*side;
  P.set(cx,Math.max(c.y+up,hgt(cx,cz)+3),cz);T.set(c.x+g.x*ahead,c.y+ly,c.z+g.z*ahead);return [P,T]}};
@@ -1435,6 +1459,14 @@ K(6.2,flo(6,32,-11,25,6));K(6.33,flo(33,-14,-12,-2,2));
 K(6.45,fx(0,2.6,36,0,10,14));
 K(6.56,fx(0,2.9,27,0,3.9,8));K(6.96,fx(0,2.8,25.5,0,4.0,8));K(7.2,fx(0,6.5,40,0,8.5,4));
 const look={yaw:0,pitch:0,drag:false,x:0,y:0,id:null,idle:0},_cp=new V3(),_ct=new V3(),_sph=new THREE.Spherical();
+// trees, bushes and rocks that would fill the lens shrink away while the camera follows the car (w = how strongly)
+const _fm=new THREE.Matrix4(),_fs=new V3();
+function fadeNear(c,w){for(const e of NEAR){if(w<=0&&!e.hot)continue;let dirty=false,hot=0;
+  for(let i=0;i<e.P.length;i++){const p=e.P[i],dx=c.x-p.x,dz=c.z-p.z;let f=1;
+   if(w>0&&dx*dx+dz*dz<196){const d=Math.sqrt(dx*dx+dz*dz);f=lerp(1,ss(4.5,14,d),w)}
+   if(f<0.999)hot++;if(Math.abs(f-e.f[i])<0.02&&!(f===1&&e.f[i]!==1))continue;
+   e.f[i]=f;_fm.compose(p,e.Q[i],_fs.setScalar(e.S[i]*f));for(const im of e.ims)im.setMatrixAt(i,_fm);dirty=true}
+  e.hot=hot;if(dirty)for(const im of e.ims)im.instanceMatrix.needsUpdate=true}}
 function storyCam(dt,u){let i=0;while(i<CK.length-2&&u>CK[i+1].u)i++;const k0=CK[i],k1=CK[i+1],w=ss(k0.u,k1.u,u),[p0,t0]=k0.f(u),[p1,t1]=k1.f(u);
  _cp.lerpVectors(p0,p1,w);_ct.lerpVectors(t0,t1,w);const D=p0.distanceTo(p1);if(D>25)_cp.y+=Math.sin(Math.PI*w)*D*0.22;
  const tall=clamp01((1.25-cam.aspect)/0.8),fv=Math.round(lerp(36,62,tall));if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
@@ -1443,10 +1475,12 @@ function storyCam(dt,u){let i=0;while(i<CK.length-2&&u>CK[i+1].u)i++;const k0=CK
  {const dx=_cp.x-VC.x,dz=_cp.z-VC.z,d=Math.hypot(dx,dz);if(d>235){_cp.x=VC.x+dx/d*235;_cp.z=VC.z+dz/d*235}}// stay inside the mountains
  if(!look.drag){look.idle+=dt;const k=1-Math.exp(-dt*(Math.abs(uT-uS)>0.003?3:look.idle>1.2?0.9:0));look.yaw-=look.yaw*k;look.pitch-=look.pitch*k}
  if(Math.abs(look.yaw)>1e-4||Math.abs(look.pitch)>1e-4){_sph.setFromVector3(_cp.sub(_ct));_sph.theta+=look.yaw;_sph.phi=Math.max(0.2,Math.min(1.56,_sph.phi-look.pitch));_cp.setFromSpherical(_sph).add(_ct)}
+ // on the drive the camera also stays well above any bank next to it, so a hillside never grazes the lens and hides the car
+ {const gw=ss(0.86,0.96,u)*(1-ss(1.46,1.56,u));if(gw>0){let top=-1e9;for(const dx of [-3.5,0,3.5])for(const dz of [-3.5,0,3.5])top=Math.max(top,hgt(_cp.x+dx,_cp.z+dz));_cp.y=Math.max(_cp.y,lerp(_cp.y,top+3.2,gw))}}
  // keep a clear line to the subject: if a hill sits between, lift the camera over it
  {const TC=9*ss(6.08,6.14,u)*(1-ss(6.4,6.46,u)),cl=(x,z)=>hgt(x,z)+1.5+(hillR(x,z)>0.8?TC:0);// in the flight shots, clear the trees on the hills too
   let up=Math.max(0,cl(_cp.x,_cp.z)-_cp.y);for(let k=1;k<7;k++){const f=k/7,x=lerp(_cp.x,_ct.x,f),z=lerp(_cp.z,_ct.z,f),need=cl(x,z)-lerp(_cp.y,_ct.y,f);if(need>0)up=Math.max(up,need/(1-f))}_cp.y+=Math.min(40,up)}
- _cp.y=Math.max(_cp.y,hgt(_cp.x,_cp.z)+1.4);cam.position.copy(_cp);cam.lookAt(_ct)}
+ _cp.y=Math.max(_cp.y,hgt(_cp.x,_cp.z)+1.4);cam.position.copy(_cp);cam.lookAt(_ct);fadeNear(_cp,ss(0.86,0.96,u)*(1-ss(1.46,1.56,u)))}
 cv.addEventListener('pointerdown',e=>{if(!STORY)return;look.drag=true;look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY;look.idle=0});
 addEventListener('pointermove',e=>{if(!STORY||!look.drag||e.pointerId!==look.id)return;look.yaw=Math.max(-1.2,Math.min(1.2,look.yaw-(e.clientX-look.x)*0.005));look.pitch=Math.max(-0.3,Math.min(0.24,look.pitch+(e.clientY-look.y)*0.004));look.x=e.clientX;look.y=e.clientY;look.idle=0});
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>{look.drag=false});
@@ -1544,7 +1578,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  R.setRenderTarget(null);R.render(pScene,pCam);
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get u(){return uS},FLG,BLM,BAL,FLY,LOGO,smixers,storyPick};
+if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get u(){return uS},set u(v){uS=v},FLG,BLM,BAL,FLY,LOGO,smixers,storyPick};
 </script>
 </body>
 </html>
