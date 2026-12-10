@@ -92,6 +92,10 @@ html.story #story{display:block}
 #story{position:fixed;inset:0;pointer-events:none;z-index:2}
 #story .sc{position:absolute;opacity:0;visibility:hidden;transform:translateY(var(--y,14px))}
 #story .sc.on{visibility:visible}
+#story .say{position:absolute;left:0;top:0;width:max-content;max-width:min(250px,62vw);box-sizing:border-box;padding:8px 12px 10px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:14px;font-size:14px;font-weight:500;line-height:1.32;opacity:0;visibility:hidden;box-shadow:0 2px 0 rgba(51,45,45,.16)}
+#story .say b{display:block;margin-bottom:2px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+#story .say::after{content:"";position:absolute;left:var(--tx,50%);bottom:-8px;width:11px;height:11px;background:var(--paper);border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);border-bottom-right-radius:3px;transform:translateX(-50%) rotate(45deg)}
+@media (max-width:720px){#story .say{font-size:13px;max-width:min(220px,64vw);padding:7px 10px 9px}}
 #story .title{left:0;right:0;top:max(9vh,calc(env(safe-area-inset-top) + 24px));text-align:center;padding:0 20px}
 #story .title .kicker{display:inline-block;font-size:12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:4px 11px}
 #story h2{margin:0;font-weight:800;letter-spacing:-.02em}
@@ -946,9 +950,9 @@ function gRib(P,w,yf,hex,o={},a0=0,a1=P.L,step=1.5){const n=Math.max(2,Math.ceil
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));
  const m=new Mesh(g,tm(hex,{...o,side:THREE.DoubleSide}));m.raycast=()=>{};m.userData.cl={a0,a1,n,cys};storyRoot.add(m);return m}
 // near the building the trail and the road drop below the plaza paving (top at 0.06) and run on under it, so the tiles sit over their ends
-const underPlaza=(x,z,y)=>{const d=Math.hypot(Math.max(0,-11-x,x-13),Math.max(0,4.25-z,z-14));return hgt(x,z)+lerp(0.035,y,ss(1.5,4,d))};
-gRib(TR,2.0,(x,z)=>underPlaza(x,z,0.07),'#D9BE90',{shade:'#C4A779'},-5,TR.L+1);
-const ROADM=gRib(RD,5.4,(x,z)=>underPlaza(x,z,0.09),'#A29D95',{shade:'#8E8981'},0,RD.L+10);
+const underPlaza=(x,z,y,b=0.035)=>{const d=Math.hypot(Math.max(0,-11-x,x-13),Math.max(0,4.25-z,z-14));return hgt(x,z)+lerp(b,y,ss(1.5,4,d))};
+gRib(TR,2.0,(x,z)=>underPlaza(x,z,0.07),'#D9BE90',{shade:'#C4A779'},-8,TR.L+1);// its first end now runs on to meet the road (it stopped 1.5 m short on the grass); the road sits a hair higher so the trail slides under it
+const ROADM=gRib(RD,5.4,(x,z)=>underPlaza(x,z,0.09,0.043),'#A29D95',{shade:'#8E8981'},0,RD.L+10);
 for(const P of [RVI,RVO])gRib(P,10,(x,z,cx,cz,cy)=>cy??hgt(cx,cz)+0.95,PAL.water,{shade:'#5AA3C2'},0,P.L,2.5);
 // the lane dashes are thin strips that follow the road's own surface (up and down every slope), not level boxes hovering over it
 {const cl=ROADM.userData.cl,yAt=a=>{const f=(a-cl.a0)/(cl.a1-cl.a0)*cl.n,i=Math.min(cl.n-1,Math.max(0,Math.floor(f)));return lerp(cl.cys[i],cl.cys[i+1],f-i)},pos=[];
@@ -1425,6 +1429,7 @@ function buildActors(carSrc){const r=rng(99),A={car:null,sheep:null,flock:[],pet
    const tm5=w.getObjectByName('shader0_5'),rm4=w.getObjectByName('shader0_4');if(tm5&&rm4){cut(tm5,true);cut(rm4,false)}}}
  // the team: a shuffled walking order, a spot in the crowd by the car, on the film set, on the shore and in the photo
  const order=team.map((p,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ {const a=order.indexOf(team.findIndex(q=>q.id==='01')),b=9;if(a>b)[order[a],order[b]]=[order[b],order[a]]}// Joseph steps out early (slot 9): he answers Jeremy in the crowd chat below, so he must be there by then
  const cl=[];for(let rr=0;rr<5;rr++)for(let c=0;c<7;c++)cl.push([2.4+(c-3)*1.12+(rr%2)*0.4+(r()-.5)*0.3,15.0+rr*1.05+(r()-.5)*0.25]);
  cl.sort((a,b)=>Math.hypot(b[0]-CAR.boot[0],b[1]-CAR.boot[1])-Math.hypot(a[0]-CAR.boot[0],a[1]-CAR.boot[1]));
  order.forEach((ti,j)=>{const p=team[ti],row=Math.floor(j/3);
@@ -1640,6 +1645,18 @@ function storyUI(u,dt){
  const nx=STOPS.find(s=>s.p>cur+0.008),pv=[...STOPS].reverse().find(s=>s.p<cur-0.008);dnB.title=nx?'Next: '+nx.nm:'';upB.title=pv?'Back to: '+pv.nm:''}
 
 /* ---------- each frame in story mode ---------- */
+// a little chat in the arrival crowd: speech bubbles that follow their speaker's head (scroll-driven, like the cards)
+const SAY=[{id:'04',who:'Jeremy',txt:'No way that car can fit all of us.',a:1.77,b:1.95},{id:'01',who:'Joseph',txt:'Hey, if it can fit all the gear from the gear room, it can fit all 33 of us.',a:1.89,b:2.07}],_sv=new V3();
+for(const s of SAY){const el=document.createElement('div');el.className='say';const b=document.createElement('b'),t=document.createElement('span');b.textContent=s.who;t.textContent=s.txt;el.append(b,t);$('#story').append(el);s.el=el;s.on=false}
+function updSay(u){const vw=innerWidth,vh=innerHeight;let prev=null;cam.updateMatrixWorld();
+ for(const s of SAY){const el=s.el,o=ss(s.a,s.a+0.03,u)*(1-ss(s.b-0.03,s.b,u)),p=s.p||(s.p=team.find(q=>q.id===s.id));
+  if(o<0.01||!p||!p.w.visible){if(s.on){s.on=false;el.style.visibility='hidden';el.style.opacity='0'}continue}
+  _sv.set(p.w.position.x,p.w.position.y+p.cur.h/100+0.1,p.w.position.z).project(cam);
+  if(_sv.z>1||Math.abs(_sv.x)>1.3||_sv.y<-1.2||_sv.y>1.4){if(s.on){s.on=false;el.style.visibility='hidden';el.style.opacity='0'}continue}
+  if(!s.on){s.on=true;el.style.visibility='visible'}
+  const w=el.offsetWidth,h=el.offsetHeight,px=(_sv.x*.5+.5)*vw,py=(-_sv.y*.5+.5)*vh,x=Math.min(Math.max(px,w/2+8),vw-w/2-8);let y=Math.max(py-14,h+8);
+  if(prev&&Math.abs(x-prev.x)<(w+prev.w)/2+6&&y>prev.y-prev.h-6&&y-h<prev.y+6)y=prev.y-prev.h-8;// two bubbles never sit on each other
+  el.style.setProperty('--tx',Math.min(88,Math.max(12,(px-(x-w/2))/w*100)).toFixed(1)+'%');el.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(y-h).toFixed(1)}px)`;el.style.opacity=o.toFixed(3);prev={x,y,w,h}}}
 function storyFrame(dt,t){
  uT=uOfP(clamp01(scrollY/scrollMax)*P_END);if(Math.abs(uT-uS)>0.6)uS=uT;else uS+=(uT-uS)*(1-Math.exp(-dt*(RM?30:LOWQ?4.5:3.4)));
  const u=uS,A=Aof(u);tod(u);
@@ -1697,6 +1714,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(!RM||!frame.once){for(const m of mixers)m.update(RM?0:dt);poseTeam(RM?0:dt);frame.once=true}
  if(STORY)updBalloons(dt,now/1000,uS);
  if(STORY)LOGO.upd(now/1000,uS);// after posing, so the strings meet the hands
+ if(STORY)updSay(uS);
  if(ptrDirty&&!fly){ptrDirty=false;pick()}
  if(!STORY){const W=innerWidth,H=innerHeight,far=cam.position.distanceTo(ctl.target)>95;for(const l of labs){if(l.far!==far){l.far=far;l.el.classList.toggle('compact',far)}tmpV.copy(l.p).project(cam);const on=tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1;l.el.style.display=on?'':'none';if(on)l.el.style.transform=`translate(-50%,0) translate(${(tmpV.x*.5+.5)*W}px,${(-tmpV.y*.5+.5)*H}px)`}}
  R.setRenderTarget(rtC);R.setClearColor(BG,1);R.render(scene,cam);
