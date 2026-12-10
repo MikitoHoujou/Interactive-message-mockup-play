@@ -1395,15 +1395,8 @@ function mkRabbit(nm){
 function buildActors(carSrc){const r=rng(99),A={car:null,sheep:null,flock:[],pets:[],zoo:[],chick:null,horse:null,all:[]};
  if(carSrc){const w=new Group();w.add(carSrc.clone(true));w.userData.piece='Alphard (white)';storyRoot.add(w);storyPick.push(w);
   const sh=new Mesh(shG,shM.square);sh.raycast=()=>{};storyRoot.add(sh);noInk.push(sh);A.car={w,sh,hp:[],pz:{p:new V3()}};
-  // the back hatch: every triangle behind the rear wheels and above the bumper, re-parented to a hinge at the top of the opening
-  const isH=(y,z)=>z<-0.855&&y>-0.1,ms=[];w.traverse(m=>{if(m.isMesh&&m.geometry.index)ms.push(m)});let hy=-1e9,hz=-1e9;
-  for(const m of ms){const P=m.geometry.attributes.position,I=m.geometry.index.array;for(let k=0;k<I.length;k+=3){const a=I[k],b=I[k+1],c=I[k+2];
-   if(isH((P.getY(a)+P.getY(b)+P.getY(c))/3,(P.getZ(a)+P.getZ(b)+P.getZ(c))/3))for(const v of [a,b,c]){hy=Math.max(hy,P.getY(v));hz=Math.max(hz,P.getZ(v))}}}
-  for(const m of ms){const g=m.geometry,P=g.attributes.position,I=g.index.array,keep=[],hat=[];
-   for(let k=0;k<I.length;k+=3){const a=I[k],b=I[k+1],c=I[k+2];(isH((P.getY(a)+P.getY(b)+P.getY(c))/3,(P.getZ(a)+P.getZ(b)+P.getZ(c))/3)?hat:keep).push(a,b,c)}
-   if(!hat.length)continue;const gk=g.clone();gk.setIndex(keep);m.geometry=gk;const gh=g.clone();gh.setIndex(hat);gh.translate(0,-hy,-hz);
-   const pv=new THREE.Object3D();pv.position.copy(m.position);pv.quaternion.copy(m.quaternion);pv.scale.copy(m.scale);m.parent.add(pv);
-   const hp=new THREE.Object3D();hp.position.set(0,hy,hz);pv.add(hp);const hm=new Mesh(gh,m.material);hm.userData.piece='Alphard (white)';hp.add(hm);A.car.hp.push(hp);}
+  // the back hatch is its own mesh in the car file, hung under a hinge node ('hatch hinge', origin on the top edge of the opening, set in Blender): swinging the hinge swings the hatch
+  {const hh=w.getObjectByName('hatch_hinge')||w.getObjectByName('hatch hinge');if(hh)A.car.hp.push(hh)}
   // the wheels: each tyre and rim (4 loose pieces in the tyre mesh 'shader0_5' and the rim mesh 'shader0_4') is lifted onto a hub at its centre, so it rolls with the car
   A.car.wheels=[];A.car.wr=0.34;
   {const hubs=new Map(),cut=(m,tyre)=>{const g=m.geometry,P=g.attributes.position,I=g.index.array,key=new Map(),id=new Int32Array(P.count);let nv=0;
