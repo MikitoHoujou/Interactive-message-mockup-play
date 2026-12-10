@@ -656,6 +656,7 @@ function paint(p){const d=p.skn;if(!d)return;const {C0,M,out,n,baseL}=d,a=out.ar
 function setSkin(p,hex){p.skHex=hex;paint(p)}
 function setCols(p,cl){p.clMap=cl;paint(p)}
 function setHl(p,j){if(p.hl===j)return;p.hl=j;paint(p)}
+const HEAD_SIZE=0.9;// one setting for every head: 1 = the cast's median head-to-height ratio, 0.9 = 10% smaller
 const HEAD_LOCK=true;// every head is the same size relative to the body: the Head width / height / depth sliders are off and each head is scaled to the cast's median head-to-height ratio (hair and caps count: they are part of the head)
 const sDef=p=>({h:Math.round(p.H*200)/2,b:BUILD0[p.id]||0,hw:1,hh:1,hdp:1,sk:null,sw:1,lg:1,cl:{}});// height in cm (half-cm steps), build, head width / height / depth, skin tone (null = their own), shoulder width, leg length, hair / clothes colours
 // the head's size = the geometric mean of its width and height (hair, caps and all), measured on the skinned rest pose in metres. Every head gets the same size
@@ -665,7 +666,7 @@ function headSize(p){let mesh=null;p.o.traverse(m=>{if(m.isSkinnedMesh&&!mesh)me
  p.o.updateMatrixWorld(true);mesh.skeleton.update();const g=mesh.geometry,pa=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,v=new V3();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
  for(let i=0;i<pa.count;i++){let w=0;for(let j=0;j<4;j++)if(si.getComponent(i,j)===hi)w+=sw.getComponent(i,j);if(w<0.5)continue;mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld);if(v.x<x0)x0=v.x;if(v.x>x1)x1=v.x;if(v.y<y0)y0=v.y;if(v.y>y1)y1=v.y}
  return x1>x0&&y1>y0?Math.sqrt((x1-x0)*(y1-y0)):0}
-function normHeads(){const kOf=p=>p.o.scale.y/p.s0.y,hs=team.map(p=>{p.hf=1;return headSize(p)/kOf(p)}),rs=hs.map((v,i)=>v/team[i].H).filter(v=>v>0).sort((a,b)=>a-b);if(!rs.length)return;const R=rs[rs.length>>1],T=p=>R*p.H;
+function normHeads(){const kOf=p=>p.o.scale.y/p.s0.y,hs=team.map(p=>{p.hf=1;return headSize(p)/kOf(p)}),rs=hs.map((v,i)=>v/team[i].H).filter(v=>v>0).sort((a,b)=>a-b);if(!rs.length)return;const R=rs[rs.length>>1]*HEAD_SIZE,T=p=>R*p.H;
  team.forEach((p,i)=>{p.hf=hs[i]>0?T(p)/hs[i]:1;applyP(p,p.cur)});
  for(let pass=0;pass<3;pass++)team.forEach(p=>{const m=headSize(p)/kOf(p);if(m>0)p.hf*=T(p)/m;applyP(p,p.cur)})}
 function headAxes(p){const h=p.B.head;if(!h)return null;const e=new THREE.Matrix4().makeRotationFromQuaternion(h.wr).elements;// which of the head bone's own axes points along the person's x, y, z
