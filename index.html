@@ -109,6 +109,15 @@ html.story #story{display:block}
 #story .dots button:hover span,#story .dots button:focus-visible span{opacity:1}
 .stage{z-index:3;position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font:inherit;font-weight:600;font-size:12px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer;opacity:.85}
 html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 128px)}
+.bsDlg{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(51,45,45,.35)}
+.bsDlg[hidden]{display:none}
+.bsDlg form{background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:18px 18px 14px;width:min(300px,86vw);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.bsDlg label{display:block;font-weight:700;font-size:14px;margin-bottom:8px}
+.bsDlg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+.bsDlg .err{min-height:1.2em;font-size:12px;color:#C8452C;margin-top:6px}
+.bsDlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.bsDlg button{font:inherit;font-weight:600;font-size:13px;padding:6px 12px;border-radius:6px;border:1.5px solid var(--ink);cursor:pointer;background:var(--paper);color:var(--ink)}
+.bsDlg button[type=submit]{background:var(--ink);color:var(--paper)}
 @media (max-width:720px){#story .stat{min-width:0;padding:10px 16px 12px;top:max(12px,calc(env(safe-area-inset-top) + 10px))}#story .dots{gap:8px}#story .title{top:max(7vh,calc(env(safe-area-inset-top) + 18px))}}
 @media (prefers-reduced-motion:reduce){#story .cue i{animation:none}}
 </style>
@@ -150,6 +159,7 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
  <nav class="dots" aria-label="Chapters"></nav>
 </div>
 <button type="button" class="stage" id="stage" hidden>Backstage</button>
+<div class="bsDlg" id="bsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bsLbl"><form id="bsForm" autocomplete="off"><label id="bsLbl" for="bsPw">Backstage password</label><input id="bsPw" type="password" inputmode="numeric" autocomplete="off"><div class="err" id="bsErr" aria-live="polite"></div><div class="row"><button type="button" id="bsCancel">Cancel</button><button type="submit">Open</button></div></form></div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -713,6 +723,7 @@ mSave.onclick=async()=>{if(mod.saving||mSave.disabled)return;mod.saving=true;mod
  mod.saving=false;renderMod()};
 const storeP=(async()=>{// local preview: this browser's storage; shared page: the artifact's db (owner writes, everyone reads)
  if(mod.local){try{mod.doc=JSON.parse(localStorage.getItem('wt-team-v1')||'null')}catch(e){}mod.readOk=mod.canSave=true;return}
+ if(window.top===window&&!window.claude)return;// a top-level page (GitHub Pages) has no artifact runtime: default line-up, no waiting
  for(let i=0;i<50&&!(window.claude&&typeof window.claude.use==='function');i++)await new Promise(r=>setTimeout(r,100));
  if(!(window.claude&&typeof window.claude.use==='function'))return;
  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
@@ -774,7 +785,7 @@ addEventListener('resize',size);size();frameAll(true);
 const storyRoot=new Group();storyRoot.visible=false;scene.add(storyRoot);
 let STORY=false,uT=0,uS=0,scrollMax=1,DUSK=0,holdLast=0,holdLock=null;const U_END=7.2,
  // milestones (count complete, card up): [u, extra scroll that holds still there]; the page scrolls in "p", the story runs in u
- HOLDS=[[2.72,0.45],[3.82,0.45],[4.66,0.45],[5.8,0.45],[6.62,0.4]],P_END=U_END+HOLDS.reduce((a,h)=>a+h[1],0),
+ HOLDS=[[2.72,0.315],[3.82,0.315],[4.66,0.315],[5.8,0.315],[6.62,0.28]],P_END=U_END+HOLDS.reduce((a,h)=>a+h[1],0),
  uOfP=p=>{let u=p;for(const [h,d] of HOLDS){if(u<=h)break;u=Math.max(h,u-d)}return u},
  pOfU=u=>{let p=u;for(const [h,d] of HOLDS){if(u>h+1e-6)p+=d;else if(Math.abs(u-h)<1e-6)p+=d/2}return p},LOWQ=matchMedia('(pointer:coarse)').matches,QN=LOWQ?0.55:1;
 const clamp01=x=>x<0?0:x>1?1:x,ss=(a,b,x)=>{const t=clamp01((x-a)/(b-a));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t,v3=(x,y,z)=>new V3(x,y,z),AXY=new V3(0,1,0);
@@ -1453,13 +1464,25 @@ function setMode(st){STORY=st;document.documentElement.classList.toggle('story',
  if(st){if(mod.open)openMod(false);for(const p of team){storyRoot.add(p.w);p.snap=true}if(ACTR)for(const a of ACTR.all)a.snap=true;measure()}
  else{for(const p of team){groups.people.add(p.w);p.w.visible=true;p.w.position.y=0;p.w.rotation.set(0,0,0);p.inner.position.y=0;p.wk=0}layoutTeam();
   TINT.set(1,1,1);post.uniforms.uHazeK.value=0;glass(0);cam.fov=30;cam.updateProjectionMatrix();frameAll(true)}}
-stageBtn.onclick=()=>setMode(!STORY);
+// backstage: the owner (Claude page) and localhost go straight in; anyone else needs the team password.
+// Only its SHA-256 is in the page: a light gate for a static site, not real security (the sheet holds nothing the page doesn't already load).
+const BS_HASH='a9432589b7c0daf0f1f6a02b445094f9854c0b6f78efd0049855ce5d0c86a870',bsDlg=$('#bsDlg'),bsPw=$('#bsPw'),bsErr=$('#bsErr');
+let bsOk=false;try{bsOk=sessionStorage.getItem('wt-bs')===BS_HASH}catch(e){}
+function bsOpen(){bsErr.textContent='';bsPw.value='';bsDlg.hidden=false;setTimeout(()=>bsPw.focus(),30)}
+function bsClose(){bsDlg.hidden=true;stageBtn.focus()}
+$('#bsCancel').onclick=bsClose;bsDlg.addEventListener('keydown',e=>{if(e.key==='Escape')bsClose()});bsDlg.addEventListener('click',e=>{if(e.target===bsDlg)bsClose()});
+$('#bsForm').onsubmit=async e=>{e.preventDefault();let h='';
+ try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bsPw.value.trim()));h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+ catch(err){bsErr.textContent='This browser can’t check the password here.';return}
+ if(h!==BS_HASH){bsErr.textContent='Wrong password, try again.';bsPw.select();return}
+ bsOk=true;try{sessionStorage.setItem('wt-bs',BS_HASH)}catch(err){}bsDlg.hidden=true;setMode(false)};
+stageBtn.onclick=()=>{if(!STORY||mod.canSave||bsOk)setMode(!STORY);else bsOpen()};
 addEventListener('resize',measure);
 const horseP=loadGLB('horse');loadGLB('logo').then(g=>LOGO.build(g)).catch(e=>console.warn('logo',e));
 loadGLB('koi').then(g=>{BAL.koi(g);for(const b of BAL.B)if(b.f&&b.f.o)b.f.o.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox;m.material.uniforms.uC.value.addVectors(bb.min,bb.max).multiplyScalar(0.5);m.material.uniforms.uH.value.subVectors(bb.max,bb.min).multiplyScalar(0.5)}})}).catch(e=>console.warn('koi',e));
 Promise.allSettled([carP,pplP,aniP,horseP]).then(rs=>{const hg=rs[3].status==='fulfilled'?rs[3].value:null;if(hg&&ANI){for(const n of hg.scene.children)ANI.src[n.name]=n;ANI.clips.push(...hg.animations)}
  buildActors(rs[0].status==='fulfilled'?rs[0].value:null);if(STORY)setMode(true)});
-Promise.all([pplP,storeP]).then(()=>{stageBtn.hidden=!mod.canSave;if(mod.canSave&&/[?&]backstage/.test(location.search))setMode(false)}).catch(()=>{});
+Promise.all([pplP,storeP]).then(()=>{stageBtn.hidden=false;if(/[?&]backstage/.test(location.search)){if(mod.canSave||bsOk)setMode(false);else bsOpen()}}).catch(()=>{});
 setMode(true);
 {const q=/[?&]u=([\d.]+)/.exec(location.search);if(q){const u=Math.min(U_END,parseFloat(q[1]));requestAnimationFrame(()=>{measure();goU(u);uS=u})}}
 
