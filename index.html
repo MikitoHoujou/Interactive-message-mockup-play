@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
 <meta name="robots" content="noindex,nofollow">
+<script>window.WT_SAVED={"people":{"02":{"b":-0.9,"h":164,"hd":0.89},"03":{"b":0.3,"h":168,"hd":0.92},"05":{"b":0,"h":163.5,"hd":0.89},"10":{"b":-0.4,"h":163.5,"hd":0.93},"15":{"b":-1.1,"h":165.5,"hd":0.97},"20":{"b":1,"h":164.5,"hd":0.85},"25":{"b":-0.7,"h":160.5,"hd":0.95},"28":{"b":-0.7,"h":163.5,"hd":0.98},"34":{"b":1.8,"h":168,"hd":0.93}},"v":1};</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wild Tame New Year 2027 · Parts sheet</title>
@@ -723,7 +724,7 @@ mSave.onclick=async()=>{if(mod.saving||mSave.disabled)return;mod.saving=true;mod
  mod.saving=false;renderMod()};
 const storeP=(async()=>{// local preview: this browser's storage; shared page: the artifact's db (owner writes, everyone reads)
  if(mod.local){try{mod.doc=JSON.parse(localStorage.getItem('wt-team-v1')||'null')}catch(e){}mod.readOk=mod.canSave=true;return}
- if(window.top===window&&!window.claude)return;// a top-level page (GitHub Pages) has no artifact runtime: default line-up, no waiting
+ if(window.top===window&&!window.claude){mod.doc=window.WT_SAVED||null;return}// a top-level page (GitHub Pages) has no artifact runtime: use the line-up baked in at publish time (window.WT_SAVED), no waiting
  for(let i=0;i<50&&!(window.claude&&typeof window.claude.use==='function');i++)await new Promise(r=>setTimeout(r,100));
  if(!(window.claude&&typeof window.claude.use==='function'))return;
  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
