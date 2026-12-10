@@ -81,7 +81,7 @@ h1{margin:4px 0 6px;font-weight:800;font-size:clamp(26px,4.2vw,44px);line-height
 .mod .crow button:disabled{opacity:.3;cursor:default}
 @media (max-width:720px){.modbtn{top:max(14px,env(safe-area-inset-top))}.mod{left:12px;right:12px;width:auto;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px);max-height:52vh}}
 @media (max-width:720px){.hint{display:none}.sub{font-size:13px;max-width:300px}.lab{font-size:11px;padding:4px 7px}.lab strong{font-size:12px}.parts button{font-size:12px;padding:6px 10px 6px 8px}}
-@media (prefers-reduced-motion:reduce){.parts button{transition:none}}
+@media (prefers-reduced-motion:reduce){.parts button{transition:none}#story .nv.nudge{animation:none}}
 #tip{z-index:5}
 #scroll,#story{display:none}
 html.story,html.story body{height:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none}
@@ -113,11 +113,24 @@ html.story #story{display:block}
 #story .fin .l2{margin:8px auto 0;font-size:clamp(15px,1.7vw,18px);line-height:1.4;max-width:520px}
 #story .fin .l3{margin-top:10px;font-size:clamp(30px,5vw,54px);line-height:1}
 #story .again{margin-top:14px;font:inherit;font-weight:600;font-size:13px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
-#story .dots{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;pointer-events:auto}
-#story .dots button{position:relative;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);padding:0;cursor:pointer}
-#story .dots button[aria-current=true]{background:var(--orange);border-color:var(--orange)}
-#story .dots span{position:absolute;right:22px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}
-#story .dots button:hover span,#story .dots button:focus-visible span{opacity:1}
+#story .rail{position:absolute;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:auto}
+#story .nv{width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 3px 0 rgba(51,45,45,.16)}
+#story .nv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#story .nv:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+#story .nv:disabled{opacity:.3;cursor:default;box-shadow:none}
+#story .nv.nudge{background:var(--orange);border-color:var(--orange);color:#fff;animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(5px)}}
+#story .trk{position:relative;width:20px;height:min(42vh,340px)}
+#story .trk::before,#story .trk .fill{content:"";position:absolute;left:50%;top:0;width:5px;margin-left:-2.5px;border-radius:3px}
+#story .trk::before{bottom:0;background:rgba(51,45,45,.25);box-shadow:0 0 0 2px rgba(250,249,245,.7)}
+#story .trk .fill{height:0;background:var(--orange)}
+#story .trk .st{position:absolute;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);padding:0;cursor:pointer}
+#story .trk .st.done{background:var(--ink)}
+#story .trk .st[aria-current=true]{background:var(--orange);border-color:var(--orange);box-shadow:0 0 0 3px rgba(248,106,72,.28)}
+#story .trk .st span,#story .trk .cap{position:absolute;right:24px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}
+#story .trk .st:hover span,#story .trk .st:focus-visible span{opacity:1}
+#story .trk .cap{opacity:1;font-size:11px;padding:2px 7px;top:auto;bottom:-6px;transform:none;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);right:22px}
+#story .trk .st:first-of-type::after{content:"Start";position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
 .stage{z-index:3;position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font:inherit;font-weight:600;font-size:12px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer;opacity:.85}
 html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 128px)}
 .bsDlg{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(51,45,45,.35)}
@@ -129,7 +142,7 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
 .bsDlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .bsDlg button{font:inherit;font-weight:600;font-size:13px;padding:6px 12px;border-radius:6px;border:1.5px solid var(--ink);cursor:pointer;background:var(--paper);color:var(--ink)}
 .bsDlg button[type=submit]{background:var(--ink);color:var(--paper)}
-@media (max-width:720px){#story .stat{min-width:0;padding:10px 16px 12px;top:max(12px,calc(env(safe-area-inset-top) + 10px))}#story .dots{gap:8px}#story .title{top:max(7vh,calc(env(safe-area-inset-top) + 18px))}}
+@media (max-width:720px){#story .stat{min-width:0;padding:10px 16px 12px;top:max(12px,calc(env(safe-area-inset-top) + 10px))}#story .rail{gap:9px}#story .nv{width:34px;height:34px}#story .title{top:max(7vh,calc(env(safe-area-inset-top) + 18px))}}
 @media (prefers-reduced-motion:reduce){#story .cue i{animation:none}}
 </style>
 </head>
@@ -170,7 +183,7 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
  <div class="sc stat" data-a="4.0" data-b="4.82"><b>0</b><span>designs</span><small>graphics · slides · branding · print</small></div>
  <div class="sc stat" data-a="5.26" data-b="5.94"><b>0</b><span>happy clients</span></div>
  <div class="sc fin" data-a="6.5" data-b="99"><p class="l1">300+ projects. 70+ videos. 75+ designs. 45+ happy clients.</p><p class="l2">One wild year, made possible by you. Thank you, and here’s to an even wilder 2027.</p><h2 class="l3">Happy New Year from Wild Tame</h2><button type="button" class="again">Back to the start</button></div>
- <nav class="dots" aria-label="Chapters"></nav>
+ <nav class="rail" aria-label="Journey: previous and next chapter"><button type="button" class="nv up" aria-label="Previous chapter" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5 8 5.5l5 5"/></svg></button><div class="trk"><i class="fill"></i><span class="cap e">End</span></div><button type="button" class="nv dn" aria-label="Next chapter"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5l5-5"/></svg></button></nav>
 </div>
 <button type="button" class="stage" id="stage" hidden>Backstage</button>
 <div class="bsDlg" id="bsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bsLbl"><form id="bsForm" autocomplete="off"><label id="bsLbl" for="bsPw">Backstage password</label><input id="bsPw" type="password" inputmode="numeric" autocomplete="off"><div class="err" id="bsErr" aria-live="polite"></div><div class="row"><button type="button" id="bsCancel">Cancel</button><button type="submit">Open</button></div></form></div>
@@ -841,11 +854,12 @@ addEventListener('resize',size);size();frameAll(true);
 
 /* ---------- story: one scroll journey through a big valley (the parts sheet and the Modify panel above stay as the owner's backstage) ---------- */
 const storyRoot=new Group();storyRoot.visible=false;scene.add(storyRoot);
-let STORY=false,uT=0,uS=0,scrollMax=1,DUSK=0,holdLast=0,holdLock=null;const U_END=7.2,
- // milestones (count complete, card up): [u, extra scroll that holds still there]; the page scrolls in "p", the story runs in u
- HOLDS=[[2.72,0.315],[3.82,0.315],[4.66,0.315],[5.8,0.315],[6.62,0.28]],P_END=U_END+HOLDS.reduce((a,h)=>a+h[1],0),
+let STORY=false,uT=0,uS=0,scrollMax=1,DUSK=0,holdLast=0,holdLock=null;const U_END=7.2,LOWQ=matchMedia('(pointer:coarse)').matches,
+ // milestones (count complete, card up): [u, extra scroll that holds still there]; the page scrolls in "p", the story runs in u.
+ // A hold is only long enough to read the number: about 45 vh with a mouse wheel and 20 vh with a swipe (it was 83 / 47 vh, and people took the stillness for the end).
+ HD=LOWQ?[0.13,0.11]:[0.17,0.14],HOLDS=[[2.72,HD[0]],[3.82,HD[0]],[4.66,HD[0]],[5.8,HD[0]],[6.62,HD[1]]],P_END=U_END+HOLDS.reduce((a,h)=>a+h[1],0),
  uOfP=p=>{let u=p;for(const [h,d] of HOLDS){if(u<=h)break;u=Math.max(h,u-d)}return u},
- pOfU=u=>{let p=u;for(const [h,d] of HOLDS){if(u>h+1e-6)p+=d;else if(Math.abs(u-h)<1e-6)p+=d/2}return p},LOWQ=matchMedia('(pointer:coarse)').matches,QN=LOWQ?0.55:1;
+ pOfU=u=>{let p=u;for(const [h,d] of HOLDS){if(u>h+1e-6)p+=d;else if(Math.abs(u-h)<1e-6)p+=d/2}return p},QN=LOWQ?0.55:1;
 const clamp01=x=>x<0?0:x>1?1:x,ss=(a,b,x)=>{const t=clamp01((x-a)/(b-a));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t,v3=(x,y,z)=>new V3(x,y,z),AXY=new V3(0,1,0);
 const toLin=h=>{const c=col(h);return [s2l(c.r),s2l(c.g),s2l(c.b)]};
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
@@ -1395,12 +1409,12 @@ function buildActors(carSrc){const r=rng(99),A={car:null,sheep:null,flock:[],pet
   [coat([0.93,0.53,0.2],[0.74,0.37,0.12]),'Ginger cat',1.893,[6.6,20.2],[7.2,-2.1],[-1.6,-1.8],1,shoreAt(-1.4,1.36),[-2.9,13.5]],
   [coat([0.52,0.54,0.58],[0.36,0.37,0.41]),'Grey cat',1.9,[1.4,21.0],[9.8,2.2],[-0.4,-2.5],0,shoreAt(-1.7,1.36),[-0.8,13.95]]]
   .forEach(([rc,nm,em,cl,sn,cr,box,sho,pho])=>{const a=mkAni('Cat',1,nm,rc);if(a)A.pets.push(Object.assign(a,{em,cl,sn,cr:fLoc(...cr),box:box?fLoc(...cr):null,sho,pho}))});
- // a horse grazes on the shore by the film set, and wanders off in the middle of the shoot, never to return
+ // a horse grazes just beside the crew's spot on the film set, facing the camera: left of the crowd (the team walks in from the right, so that side must stay clear) and still inside the 3.34 shot, and wanders off in the middle of the shoot, never to return
  {const h=mkAni('Horse',1,'Horse');if(h){const ce=ANI.clips.find(c=>c.name==='Horse|eat');if(ce&&h.ai){h.ai.stop();h.ai=h.mx.clipAction(ce);h.ai.play();h.ai.time=3}
-  h.path=mkPath([fLoc(4,-4),fLoc(6,-6),fLoc(8,-9),fLoc(11,-12),fLoc(15,-15),fLoc(20,-18),fLoc(26,-20),fLoc(32,-22)]);h.face=HF+1.2;A.horse=h}}
+  h.path=mkPath([fLoc(-5.8,-4.6),fLoc(-7.6,-6.6),fLoc(-10,-9.4),fLoc(-13.4,-12.6),fLoc(-18,-16),fLoc(-24,-19.4),fLoc(-30,-22),fLoc(-37,-24)]);h.face=HF-0.3;A.horse=h}}
  const Z=[['Penguin',1,'Penguin',-0.98,0.99,-0.86,0.99,[3.6,12.7]],['Penguin',0.92,'Penguin',-0.94,1.0,-0.82,1.0,[4.4,13.1]],['Penguin',0.6,'Penguin chick',-0.96,0.98,-0.84,0.98,[5.1,12.6]],
   ['Zebra',1,'Zebra',-1.28,1.22,-1.12,1.22,[7.4,9.8]],['Zebra',1,'Zebra',-1.34,1.34,-1.18,1.34,[8.8,9.0]],['Zebra',0.6,'Zebra foal',-1.24,1.13,-1.08,1.13,[6.6,11.3]],
-  ['Tiger',1,'Tiger',-2.45,1.22,-2.4,1.24,[-4.4,12.8]],['Giraffe',1.6,'Giraffe',-2.02,1.32,-1.92,1.32,[-7.6,8.6]],['Giraffe',0.8,'Giraffe calf',-2.07,1.44,-1.97,1.44,[-6.6,10.4]],['Elephant',1.1,'Elephant',-2.18,1.42,-2.16,1.14,[-10.2,8.0]]];
+  ['Tiger',1,'Tiger',-2.45,1.22,-2.4,1.24,[-4.4,13.5]],['Giraffe',1.6,'Giraffe',-2.02,1.32,-1.92,1.32,[-7.6,8.6]],['Giraffe',0.8,'Giraffe calf',-2.07,1.44,-1.97,1.44,[-6.6,10.4]],['Elephant',1.1,'Elephant',-2.18,1.42,-2.16,1.14,[-10.2,8.0]]];
  Z.forEach(([kind,sc,nm,t0,k0,t1,k1,ph],i)=>{const a=mkAni(kind,sc,nm);if(!a)return;const [x1,z1]=shoreAt(t1,k1);
   Object.assign(a,{t0,k0,t1,k1,zk:1,pho:ph,face:Math.atan2(LK.x-x1,LK.z-z1)});A.zoo.push(a)});
  // the rabbit: out of the boot just after Pascal, then always beside him (up front and a little to the side) on the trail, in the crowd, on the shore and in the photo
@@ -1559,9 +1573,22 @@ function tod(u){let i=0;while(i<TODK.length-2&&u>TODK[i+1][0])i++;const a=TP[TOD
 const SC=[...document.querySelectorAll('#story .sc')].map(el=>({el,a:+el.dataset.a,b:+el.dataset.b,num:el.querySelector('b'),o:-1,shown:0,txt:''}));
 const FIN=[...document.querySelectorAll('#story .fin > *')];
 const CHS=[[0,'Start'],[1.72,'Arrival'],[2.72,'300+ projects'],[3.82,'70+ videos'],[4.66,'75+ designs'],[5.8,'45+ happy clients'],[6.98,'Happy New Year']];
-const dotsEl=$('#story .dots');const DOTS=CHS.map(([u,nm],i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',nm);b.innerHTML=`<span>${nm}</span>`;b.onclick=()=>goU(u);dotsEl.appendChild(b);return b});
-let dotOn=-1;
-function goU(u){const y=Math.round(pOfU(u)/P_END*scrollMax);holdLast=y;holdLock=null;scrollTo({top:y,behavior:'auto'})}// a jump never trips a milestone hold
+// the journey rail: a line from Start to the end that fills as you scroll, a stop for each chapter, and arrows to the previous and next chapter
+const railEl=$('#story .rail'),trk=railEl.querySelector('.trk'),fillEl=trk.querySelector('.fill'),upB=railEl.querySelector('.up'),dnB=railEl.querySelector('.dn');
+const STOPS=CHS.map(([u,nm],i)=>{const b=document.createElement('button');b.type='button';b.className='st';b.setAttribute('aria-label',nm);b.innerHTML=i?`<span>${nm}</span>`:'';b.onclick=()=>navU(u);trk.insertBefore(b,trk.querySelector('.cap'));
+ return {u,nm,b,p:pOfU(u)/P_END}});
+for(const s of STOPS)s.b.style.top=(s.p*100).toFixed(2)+'%';
+let dotOn=-1,NAV=0;
+function goU(u){navStop();const y=Math.round(pOfU(u)/P_END*scrollMax);holdLast=y;holdLock=null;scrollTo({top:y,behavior:'auto'})}// a jump never trips a milestone hold
+// the arrows and the stops glide there (the story plays through quickly on the way, and no hold stops it); touching the page or a key takes over at once
+function navStop(){if(navOn){cancelAnimationFrame(NAV);navOn=false}}
+function navTo(y1){navStop();const y0=scrollY;if(Math.abs(y1-y0)<3)return;const dp=Math.abs(y1-y0)/scrollMax*P_END,dur=RM?1:Math.min(3400,Math.max(800,dp*1300)),t0=performance.now();holdLock=null;navOn=true;
+ const f=now=>{const k=Math.min(1,(now-t0)/dur),e=0.5-0.5*Math.cos(Math.PI*k);scrollTo(0,Math.round(y0+(y1-y0)*e));holdLast=scrollY;if(k<1)NAV=requestAnimationFrame(f);else{navOn=false;holdLast=y1}};NAV=requestAnimationFrame(f)}
+const navU=u=>navTo(Math.round(pOfU(u)/P_END*scrollMax));
+function navStep(dir){const cur=scrollY/scrollMax;let t=null;if(dir>0)t=STOPS.find(s=>s.p>cur+0.008);else for(const s of STOPS)if(s.p<cur-0.008)t=s;if(t)navU(t.u)}
+for(const ev of ['wheel','touchstart','keydown'])addEventListener(ev,navStop,{passive:true});
+upB.onclick=()=>navStep(-1);dnB.onclick=()=>navStep(1);
+addEventListener('keydown',e=>{if(!STORY||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();navStep(1)}else if(e.key==='ArrowLeft'){e.preventDefault();navStep(-1)}});
 $('#story .again').onclick=()=>goU(0);
 function storyUI(u,dt){
  for(const c of SC){const o=ss(c.a,c.a+0.05,u)*(1-ss(c.b-0.05,c.b,u));if(Math.abs(o-c.o)>0.002){c.o=o;c.el.style.opacity=o.toFixed(3);c.el.classList.toggle('on',o>0.01);c.el.style.setProperty('--y',((1-o)*14).toFixed(1)+'px')}}
@@ -1569,7 +1596,12 @@ function storyUI(u,dt){
  nums.forEach((n,i)=>{if(!n||!SC[i]||!SC[i].num)return;const c=SC[i];c.shown+=(n[0]-c.shown)*Math.min(1,dt*7);if(Math.abs(n[0]-c.shown)<0.4)c.shown=n[0];
   const v=Math.round(c.shown),txt=v>=n[1]?n[1]+'+':String(v);if(txt!==c.txt){c.txt=txt;c.num.textContent=txt}});
  FIN.forEach((el,i)=>{const o=ss(6.52+i*0.1,6.58+i*0.1,u);el.style.opacity=o.toFixed(3);el.style.pointerEvents=o>0.6?'auto':'none'});
- let d=0;for(let i=0;i<CHS.length;i++)if(u>=[0,1.0,2.0,2.9,3.95,4.8,5.95][i])d=i;if(d!==dotOn){dotOn=d;DOTS.forEach((b,i)=>b.setAttribute('aria-current',i===d))}}
+ let d=0;for(let i=0;i<CHS.length;i++)if(u>=[0,1.0,2.0,2.9,3.95,4.8,5.95][i])d=i;if(d!==dotOn){dotOn=d;STOPS.forEach((s,i)=>{s.b.setAttribute('aria-current',i===d);s.b.classList.toggle('done',i<d)})}
+ const cur=clamp01(scrollY/scrollMax),dis0=cur<0.008,dis1=cur>STOPS[STOPS.length-1].p-0.008;
+ fillEl.style.height=(cur*100).toFixed(2)+'%';if(upB.disabled!==dis0)upB.disabled=dis0;if(dnB.disabled!==dis1){dnB.disabled=dis1;dnB.title=''}
+ // a few seconds without scrolling: the down arrow bobs to say there is more
+ dnB.classList.toggle('nudge',!dis1&&!navOn&&performance.now()-lastMove>3000);
+ const nx=STOPS.find(s=>s.p>cur+0.008),pv=[...STOPS].reverse().find(s=>s.p<cur-0.008);dnB.title=nx?'Next: '+nx.nm:'';upB.title=pv?'Back to: '+pv.nm:''}
 
 /* ---------- each frame in story mode ---------- */
 function storyFrame(dt,t){
@@ -1587,10 +1619,11 @@ const stageBtn=$('#stage');
 // a longer track on desktop so each wheel notch moves the story a little less; phones keep their swipe speed
 const scrollEl=$('#scroll');scrollEl.style.height=(1080*(LOWQ?1:1.75)*P_END/U_END).toFixed(0)+'vh';
 function measure(){scrollMax=Math.max(1,document.documentElement.scrollHeight-innerHeight)}
-// a fast wheel or swipe that runs past a milestone is caught in the middle of its hold, and kept there while the gesture lasts (0.7 to 1.6 s)
-addEventListener('scroll',()=>{const y=scrollY,now=performance.now();if(!STORY){holdLast=y;holdLock=null;return}const L=holdLock;
+// a fast wheel or swipe that runs past a milestone is caught in the middle of its hold, and kept there while the gesture lasts (0.26 to 0.65 s with a wheel, 0.45 to 1 s with a swipe)
+const HL=LOWQ?[450,1000]:[260,650];let lastMove=0,navOn=false;
+addEventListener('scroll',()=>{const y=scrollY,now=performance.now();lastMove=now;if(!STORY||navOn){holdLast=y;holdLock=null;return}const L=holdLock;
  if(L){if(now<L.min||(now-L.ev<260&&now<L.max)){L.ev=now;if(Math.abs(y-L.y)>1)scrollTo(0,L.y);holdLast=L.y;return}holdLock=null}
- for(const [h] of HOLDS){const c=Math.round(pOfU(h)/P_END*scrollMax);if((holdLast<c-1&&y>c+1)||(holdLast>c+1&&y<c-1)){holdLock={y:c,min:now+700,max:now+1600,ev:now};scrollTo(0,c);holdLast=c;return}}
+ for(const [h] of HOLDS){const c=Math.round(pOfU(h)/P_END*scrollMax);if((holdLast<c-1&&y>c+1)||(holdLast>c+1&&y<c-1)){holdLock={y:c,min:now+HL[0],max:now+HL[1],ev:now};scrollTo(0,c);holdLast=c;return}}
  holdLast=y},{passive:true});
 function setMode(st){STORY=st;document.documentElement.classList.toggle('story',st);root.visible=!st;storyRoot.visible=st;ctl.enabled=!st;fly=null;tip.style.opacity=0;cv.style.touchAction=st?'pan-y':'none';
  stageBtn.textContent=st?'Backstage':'Back to the story';cv.setAttribute('aria-label',st?'Wild Tame New Year 2027: scroll to follow the team, the animals and the Alphard on a journey through a valley to the A·ARCH building':'3D reference sheet: the A·ARCH building on its nature tile, a white Alphard, 34 people, animals and film gear laid out on paper');$('#load').textContent=st?'Setting up the valley…':'Laying out the parts…';
@@ -1635,7 +1668,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  R.setRenderTarget(null);R.render(pScene,pCam);
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get u(){return uS},set u(v){uS=v},FLG,BLM,BAL,FLY,LOGO,smixers,storyPick};
+if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get u(){return uS},set u(v){uS=v},sim(u0,u1,rate,cb){const dt=1/30;let t=0;for(let u=u0;u<=u1+1e-9;u+=rate*dt){t+=dt;actors(dt,t,u,Aof(u));cb&&cb(u)}},FLG,BLM,BAL,FLY,LOGO,smixers,storyPick};
 </script>
 </body>
 </html>
