@@ -1313,10 +1313,10 @@ function carPose(u,o){const L0=RD.L-22;
 const SH0=[13,31],SHP=mkPath([[13,31],[11,27],[8,23.5],[5,21.6],[2.6,21.2]]);
 const DUSTN=16,_dz={p:new V3()},DUST=(()=>{const k=new Kit();k.blob('#EEE7DB',0.55,[0,0,0],[1,0.8,1],[0,0,0],1);return IK(k,DUSTN)})();
 let TAILB=20;const smixers=[];let ACTR=null;
-const wetAt=(x,z)=>hgt(x,z)<WL-0.05&&!onJetty(x,z);
+const wetAt=(x,z)=>lakeD(x,z)<1&&hgt(x,z)<WL-0.05&&!onJetty(x,z);// the lake only: the trail fords a river earlier on and must stay open
 function stepActor(a,tx,tz,face,dt,rate=4){const dx=tx-a.sp.x,dz=tz-a.sp.z;
  if(a.snap||dx*dx+dz*dz>1600){a.sp.set(tx,0,tz);a.px0=tx;a.pz0=tz;a.snap=false}else{const k=1-Math.exp(-dt*rate),ox=a.sp.x,oz=a.sp.z;a.sp.x+=dx*k;a.sp.z+=dz*k;
-  // people, sheep and pets never walk into the lake: a step into the water slides along the shore instead (they catch up on the jetty from its root)
+  // people, sheep and pets never walk into the lake (rivers are left alone: the trail crosses one): a step into the water slides along the shore instead (they catch up on the jetty from its root)
   if(a.dry&&rate<1e3&&wetAt(a.sp.x,a.sp.z)&&!wetAt(ox,oz)){if(!wetAt(a.sp.x,oz))a.sp.z=oz;else if(!wetAt(ox,a.sp.z))a.sp.x=ox;else{a.sp.x=ox;a.sp.z=oz}}}
  const mv=Math.hypot(a.sp.x-a.px0,a.sp.z-a.pz0);a.spd=lerp(a.spd,dt>0?mv/dt:0,1-Math.exp(-dt*6));
  let th=a.hd;if(a.spd>0.35&&mv>1e-4)th=Math.atan2(a.sp.x-a.px0,a.sp.z-a.pz0);else if(face==='cam')th=Math.atan2(cam.position.x-a.sp.x,cam.position.z-a.sp.z);else if(face!=null)th=face;
