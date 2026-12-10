@@ -839,18 +839,23 @@ const hgt=(x,z)=>hgtR(x,z,dRiv(x,z));
  g.setAttribute('color',new THREE.BufferAttribute(cl,3));g.computeVertexNormals();
  const m=new Mesh(g,tm('#FFFFFF',{vc:true,facet:true,shade:'#C3CBD0'}));m.raycast=()=>{};storyRoot.add(m)}
 // strips that follow the ground: trail, road, rivers
-function gRib(P,w,yf,hex,o={},a0=0,a1=P.L,step=1.5){const n=Math.max(2,Math.ceil((a1-a0)/step)),pos=[];let prev=null;
- for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,p=P.at(a),t=P.tan(a),nx=-t.z*w/2,nz=t.x*w/2,cy=yf(p.x,p.z,p.x,p.z);
+function gRib(P,w,yf,hex,o={},a0=0,a1=P.L,step=1.5){const n=Math.max(2,Math.ceil((a1-a0)/step)),pos=[],cys=[];let prev=null;
+ for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,p=P.at(a),t=P.tan(a),nx=-t.z*w/2,nz=t.x*w/2,cy=yf(p.x,p.z,p.x,p.z);cys.push(cy);
   const row=[[p.x+nx,yf(p.x+nx,p.z+nz,p.x,p.z,cy),p.z+nz],[p.x,cy,p.z],[p.x-nx,yf(p.x-nx,p.z-nz,p.x,p.z,cy),p.z-nz]];
   if(prev)for(let k=0;k<2;k++)pos.push(...prev[k],...row[k],...prev[k+1],...prev[k+1],...row[k],...row[k+1]);prev=row}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));
- const m=new Mesh(g,tm(hex,{...o,side:THREE.DoubleSide}));m.raycast=()=>{};storyRoot.add(m);return m}
+ const m=new Mesh(g,tm(hex,{...o,side:THREE.DoubleSide}));m.raycast=()=>{};m.userData.cl={a0,a1,n,cys};storyRoot.add(m);return m}
 // near the building the trail and the road drop below the plaza paving (top at 0.06) and run on under it, so the tiles sit over their ends
 const underPlaza=(x,z,y)=>{const d=Math.hypot(Math.max(0,-11-x,x-13),Math.max(0,4.25-z,z-14));return hgt(x,z)+lerp(0.035,y,ss(1.5,4,d))};
 gRib(TR,2.0,(x,z)=>underPlaza(x,z,0.07),'#D9BE90',{shade:'#C4A779'},-5,TR.L+1);
-gRib(RD,5.4,(x,z)=>underPlaza(x,z,0.09),'#A29D95',{shade:'#8E8981'},0,RD.L+10);
+const ROADM=gRib(RD,5.4,(x,z)=>underPlaza(x,z,0.09),'#A29D95',{shade:'#8E8981'},0,RD.L+10);
 for(const P of [RVI,RVO])gRib(P,10,(x,z,cx,cz,cy)=>cy??hgt(cx,cz)+0.95,PAL.water,{shade:'#5AA3C2'},0,P.L,2.5);
-{const k=new Kit();for(let a=6;a<RD.L-10;a+=4.2){const p=RD.at(a),t=RD.tan(a);k.add(new THREE.BoxGeometry(0.14,0.03,1.5),PAL.white,{},X([p.x,hgt(p.x,p.z)+0.13,p.z],[0,Math.atan2(t.x,t.z),0]))}storyRoot.add(k.group('Road'))}
+// the lane dashes are thin strips that follow the road's own surface (up and down every slope), not level boxes hovering over it
+{const cl=ROADM.userData.cl,yAt=a=>{const f=(a-cl.a0)/(cl.a1-cl.a0)*cl.n,i=Math.min(cl.n-1,Math.max(0,Math.floor(f)));return lerp(cl.cys[i],cl.cys[i+1],f-i)},pos=[];
+ for(let a0=6;a0<RD.L-10;a0+=4.2){let prev=null;for(let i=0;i<=3;i++){const a=a0+0.5*i,p=RD.at(a),t=RD.tan(a),nx=-t.z*0.07,nz=t.x*0.07,y=yAt(a)+0.035,row=[[p.x+nx,y,p.z+nz],[p.x-nx,y,p.z-nz]];
+   if(prev)pos.push(...prev[0],...row[0],...prev[1],...prev[1],...row[0],...row[1]);prev=row}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));
+ const m=new Mesh(g,tm(PAL.white,{side:THREE.DoubleSide}));m.raycast=()=>{};m.name='Road lanes';storyRoot.add(m)}
 // lake: flat water, ripples, reeds round the shore; jetty off the north shore
 const JB=(()=>{const [x,z]=shoreAt(-1.55,0.98);return {x,z}})(),JL=9,DECK=WL+0.5,LC={x:JB.x,z:JB.z+12};
 {const sh=new THREE.Shape(Array.from({length:72},(_,i)=>{const [x,z]=shoreAt(i/72*Math.PI*2,1.14);return new THREE.Vector2(x,-z)}));
@@ -1078,7 +1083,7 @@ const BAL=(()=>{const r=rng(45),CAP=150,B=[],knot={x:JB.x,y:DECK+0.95,z:JB.z+JL-
  const ln=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:'#4A4246',transparent:true,opacity:0.7}));ln.frustumCulled=false;ln.raycast=()=>{};storyRoot.add(ln);noInk.push(ln);
  B.forEach((b,i)=>body.color(i,b.c));body.up();
  // a balloon for each person, a bunch for each animal; handed out once the cast is built
- const BUN={Elephant:6,Giraffe:5,'Giraffe calf':3,Zebra:3,'Zebra foal':2,Tiger:3,Penguin:2,'Penguin chick':1,Sheep:3,Dog:2,Cat:2,Chicken:1};
+ const BUN={Rabbit:1,Elephant:6,Giraffe:5,'Giraffe calf':3,Zebra:3,'Zebra foal':2,Tiger:3,Penguin:2,'Penguin chick':1,Sheep:3,Dog:2,Cat:2,Chicken:1};
  function assign(people,animals){const r=rng(46);
   const add=(o,n,L,top)=>{for(let k=0;k<n;k++){const th=k/n*6.283+r()*0.7,rad=n>1?0.3+0.13*n:0,ov=new V3(Math.cos(th)*rad,L+(n>1?r()*0.55:0),Math.sin(th)*rad);
    B.push({kind:1,owner:o,o:ov,lo:ov.clone().add(_p.set(0,top,0)),c:cols[Math.floor(r()*7)],sz:o.B?0.84:0.95,ph:r()*6.28,s:0,v:0,ck:0,P:new V3(),Q:new V3()});body.color(B.length-1,B[B.length-1].c)}};
@@ -1249,6 +1254,36 @@ function mkAni(kind,sc,nm,rc){const src=ANI&&ANI.src[kind];if(!src)return null;c
  const cc=bb.getCenter(new V3()),top=new V3(cc.x,bb.max.y*(kind==='Giraffe'?0.56:kind==='Elephant'?0.86:0.82),cc.z);
  storyRoot.add(w);storyPick.push(w);return {w,inner,o,mx,ai,aw,kind,nm,top,sc,size:Math.max(bs.x,bs.z),wid:Math.min(bs.x,bs.z),sp:new V3(),px0:0,pz0:0,hd:0,spd:0,snap:true}}
 function aniPose(a){const m=ss(0.12,0.55,a.spd/Math.max(0.5,a.size*0.6));if(a.aw){a.aw.setEffectiveWeight(m);a.aw.timeScale=Math.min(2.6,Math.max(0.6,a.spd/(a.size*0.8)))}if(a.ai)a.ai.setEffectiveWeight(1-m)}
+// a grey-white rabbit, made here from a few parts (body, head, ears, legs, tail) so it can hop: it keeps beside Pascal wherever he goes
+function mkRabbit(nm){
+ const BD='#DDDBD8',BL='#F2F0ED',PK='#E6B6B3',DK='#37313A',w=new Group(),inner=new Group(),pitch=new Group(),rig=new Group(),rr=rng(2027);
+ w.add(inner);inner.add(pitch);pitch.add(rig);pitch.position.y=0.17;rig.position.y=-0.17;w.userData.piece=nm;// the body pitches about its middle; modelled facing +z with its feet on y=0
+ const part=(build,x,y,z,par=rig)=>{const k=new Kit();build(k);const g=k.group(nm);g.position.set(x,y,z);par.add(g);return g};
+ part(k=>{k.ball(BD,0.13,[0,0.17,0],[0.88,0.92,1.25],[0,0,0],9,6);k.ball(BL,0.1,[0,0.105,0.03],[0.8,0.6,1.2],[0,0,0],8,5);k.ball(BL,0.05,[0,0.2,-0.2],[1,1,1],[0,0,0],8,6)},0,0,0);
+ const head=part(k=>{k.ball(BD,0.085,[0,0.04,0.04],[0.95,0.92,1.1],[0,0,0],9,7);k.ball(BL,0.045,[0,0,0.115],[1,0.8,1],[0,0,0],8,6);k.ball(PK,0.014,[0,0.014,0.158],[1,0.8,0.8],[0,0,0],6,5);
+  for(const sd of [-1,1])k.ball(DK,0.018,[sd*0.068,0.07,0.09],[1,1,1],[0,0,0],6,5)},0,0.25,0.17);
+ const ears=[-1,1].map(sd=>{const g=part(k=>{k.ball(BD,0.03,[0,0.085,0],[0.5,3,0.8],[0,0,0],7,6);k.ball(PK,0.022,[0,0.085,0.01],[0.38,2.65,0.5],[0,0,0],6,5)},sd*0.035,0.09,0,head);g.userData.sd=sd;g.rotation.z=sd*0.16;return g});
+ const hind=[-1,1].map(sd=>part(k=>{k.ball(BD,0.09,[0,-0.01,0],[0.55,1,1.15],[0,0,0],8,6);k.rod(BD,[0,-0.04,0.01],[0,-0.115,0.06],0.024,6);k.ball(BL,0.04,[0,-0.125,0.07],[0.7,0.4,2],[0,0,0],6,5)},sd*0.095,0.16,-0.07));
+ const fore=[-1,1].map(sd=>part(k=>{k.ball(BD,0.03,[0,-0.055,0],[0.6,2,0.7],[0,0,0],6,5);k.ball(BL,0.026,[0,-0.105,0.015],[1,0.55,1.3],[0,0,0],6,5)},sd*0.045,0.12,0.12));
+ w.traverse(m=>{if(m.isMesh)m.raycast=()=>{}});
+ const px=new Mesh(new THREE.BoxGeometry(0.3,0.5,0.5),new THREE.MeshBasicMaterial());px.position.set(0,0.25,0);px.visible=false;px.userData.piece=nm;w.add(px);
+ storyRoot.add(w);storyPick.push(w);
+ const a={w,inner,nm,kind:'Rabbit',sc:1,size:0.5,wid:0.22,top:new V3(0,0.36,0),sp:new V3(),px0:0,pz0:0,hd:0,spd:0,snap:true,hy:0,hk:0,hi:1+rr()*2,bud:1};
+ // the hop: up and forward with the ears flopping back and the hind legs trailing, then a small crouch on landing; at rest it hops on the spot now and then
+ a.rb=(dt,t,fw)=>{const air=Math.max(0,fw),mv=a.spd,run=!RM&&mv>0.3;let hy=0,pt=0,hl=0,fl=0,ea=-0.12,sq=0;
+  if(air>0.05){hl=0.35;fl=0.45;pt=0.12+0.05*Math.sin(t*1.7);ea=-0.05+0.06*Math.sin(t*2.3)}// carried off by its balloon: legs dangle
+  else{
+   if(run){a.hk+=dt*Math.min(3.4,Math.max(1.5,mv/0.8));if(a.hk>=1)a.hk-=1}
+   else if(a.hk>0){a.hk+=dt*2.6;if(a.hk>=1)a.hk=0}
+   else if(!RM){a.hi-=dt;if(a.hi<=0){a.hk=0.001;a.hi=0.8+rr()*2.4}}
+   const k=a.hk;
+   if(k>0){const kk=k/0.62,H=run?0.2:0.12,V=run?1:0.8;
+    if(kk<1){const sn=Math.sin(Math.PI*kk);hy=sn*H;pt=-0.42*Math.cos(Math.PI*kk)*V;hl=1.15*Math.pow(sn,0.6)-0.15;fl=1.05*sn;ea=-0.12-0.6*Math.sin(Math.PI*Math.min(1,kk*1.15))*V}
+    else{const c=Math.sin(Math.PI*(k-0.62)/0.38);sq=c;pt=0.12*c;hl=-0.45*c;fl=-0.25*c;ea=-0.12+0.1*c}}
+   else if(!RM)ea=-0.12+0.05*Math.sin(t*5.3)*Math.max(0,Math.sin(t*0.9))}// a little ear twitch at rest
+  a.hy=hy;pitch.rotation.x=pt;pitch.scale.set(1,1-0.1*sq,1+0.04*sq);head.rotation.x=0.05*Math.sin(t*2.1+1)-0.4*pt*0.25;
+  for(const g of hind)g.rotation.x=hl;for(const g of fore)g.rotation.x=fl;for(const g of ears)g.rotation.x=ea};
+ return a}
 function buildActors(carSrc){const r=rng(99),A={car:null,sheep:null,flock:[],pets:[],zoo:[],chick:null,horse:null,all:[]};
  if(carSrc){const w=new Group();w.add(carSrc.clone(true));w.userData.piece='Alphard (white)';storyRoot.add(w);storyPick.push(w);
   const sh=new Mesh(shG,shM.square);sh.raycast=()=>{};storyRoot.add(sh);noInk.push(sh);A.car={w,sh,hp:[],pz:{p:new V3()}};
@@ -1291,14 +1326,20 @@ function buildActors(carSrc){const r=rng(99),A={car:null,sheep:null,flock:[],pet
   ['Tiger',1,'Tiger',-2.45,1.22,-2.4,1.24,[-4.4,12.8]],['Giraffe',1.6,'Giraffe',-2.02,1.32,-1.92,1.32,[-7.6,8.6]],['Giraffe',0.8,'Giraffe calf',-2.07,1.44,-1.97,1.44,[-6.6,10.4]],['Elephant',1.1,'Elephant',-2.18,1.42,-2.16,1.14,[-10.2,8.0]]];
  Z.forEach(([kind,sc,nm,t0,k0,t1,k1,ph],i)=>{const a=mkAni(kind,sc,nm);if(!a)return;const [x1,z1]=shoreAt(t1,k1);
   Object.assign(a,{t0,k0,t1,k1,zk:1,pho:ph,face:Math.atan2(LK.x-x1,LK.z-z1)});A.zoo.push(a)});
- A.all=[...A.flock,...A.pets,...A.zoo];
+ // the rabbit: out of the boot just after Pascal, then always beside him (up front and a little to the side) on the trail, in the crowd, on the shore and in the photo
+ const PAS=team.find(p=>p.id==='24'),RAB=PAS&&PAS.sn?mkRabbit('Rabbit'):null;
+ if(RAB){const loc=(dx,dz)=>[dx*Math.cos(HF)+dz*Math.sin(HF),-dx*Math.sin(HF)+dz*Math.cos(HF)],add2=(q,o)=>[q[0]+o[0],q[1]+o[1]],side=PAS.sn.lat<0?-1:1;
+  Object.assign(RAB,{em:PAS.em+0.01,cl:add2(PAS.cl,[0.5,0.45]),sn:[PAS.sn.back-0.5,PAS.sn.lat+side*0.62],cr:add2(PAS.cr,loc(0.55,0.4)),box:null,sho:add2(PAS.sho,[0.45,0.35])});
+  Object.defineProperty(RAB,'pho',{get(){const q=PAS.pho;return q?[q[0]-0.65,12.45]:null}});/* in the photo it sits on the ground at the front, right below Pascal as the camera sees it */A.pets.push(RAB)}
+ A.all=[...A.flock,...A.pets.filter(a=>!a.bud),...A.zoo,...A.pets.filter(a=>a.bud)];
  // balloons: grabbed in a wave from the end of the jetty, lift-off just after, a loose flock in the air, let go at the very end
- const FL=[...team.filter(p=>p.sn),...A.all],rf=rng(61),N=FL.length,slots=[];
+ const FL=[...team.filter(p=>p.sn),...A.all.filter(a=>!a.bud)],rf=rng(61),N=FL.length,slots=[];
  for(let i=0;i<Math.ceil(N/8);i++)for(let j=0;j<8;j++)slots.push([(j-3.5)*2.4+(rf()-.5)*0.9,(i-(Math.ceil(N/8)-1)/2)*2.6+(rf()-.5)*0.9,(rf()-.5)*3.2]);
  for(let i=slots.length-1;i>0;i--){const j=Math.floor(rf()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
  const kn=BAL.knot,lp=a=>a.sho||a.lp||[a.sp.x,a.sp.z];FL.forEach(a=>{a.lp=a.sho||(a.zk?shoreAt(a.t1,a.k1):a===A.sheep?[JB.x,JB.z+JL-0.8]:a===A.chick?[-82,-55]:[kn.x,kn.z])});
  [...FL].sort((a,b)=>Math.hypot(lp(a)[0]-kn.x,lp(a)[1]-kn.z)-Math.hypot(lp(b)[0]-kn.x,lp(b)[1]-kn.z)).forEach((a,k)=>{const q=rf(),G=5.94+0.055*k/(N-1)+rf()*0.006;
   a.fl={q,G,L:G+0.045+rf()*0.015,L2:6.36+0.04*rf(),R:6.86+rf()*0.14,o:slots[k]}});
+ if(RAB&&PAS.fl)RAB.fl={...PAS.fl,o:[PAS.fl.o[0]+0.9,PAS.fl.o[1]+0.15,PAS.fl.o[2]-0.4]};
  BAL.assign(team.filter(p=>p.sn),A.all);ACTR=A}
 function petTarget(a,u,A,o){let face=null;if(u<a.em){o.set(CAR.boot[0],0,CAR.boot[1]);return {vis:false}}
  const ke=ss(a.em,a.em+0.06,u);o.set(lerp(CAR.boot[0],a.cl[0],ke),0,lerp(CAR.boot[1],a.cl[1],ke));
@@ -1356,7 +1397,7 @@ function actors(dt,t,u,A){const R=ACTR;shdN=0;
  for(const a of R.pets){const tg=petTarget(a,u,A,_t);a.w.visible=tg.vis;if(!tg.vis){a.snap=true;continue}if(a.snap){a.sp.set(CAR.boot[0],0,CAR.boot[1]);a.px0=a.sp.x;a.pz0=a.sp.z;a.snap=false}
   const fw=flyAt(a,_t.x,_t.z,a.pho,u,t,_f2);let y;if(fw>=0){stepActor(a,_f2.x,_f2.z,null,dt,1e4);y=_f2.y}
   else{stepActor(a,_t.x,_t.z,tg.face,dt,4.5);const ep=(u-a.em)/0.02;y=groundY(a.sp.x,a.sp.z)+(ep>0&&ep<1?Math.sin(ep*Math.PI)*0.3:0);if(a.box&&Math.hypot(a.sp.x-a.box[0],a.sp.z-a.box[1])<0.45)y+=0.35}
-  a.w.position.set(a.sp.x,y,a.sp.z);a.w.rotation.y=a.hd;aniPose(a);airPose(a,fw);shdA(a,y,a.wid*1.4,a.size*1.2)}
+  if(a.rb)a.rb(dt,t,fw);a.w.position.set(a.sp.x,y+(a.hy||0),a.sp.z);a.w.rotation.y=a.hd;aniPose(a);airPose(a,fw);shdA(a,y,a.wid*1.4,a.size*1.2)}
  // the lake animals stroll along the north shore while they are filmed
  const q=ss(3.3,3.9,u);
  for(const a of R.zoo){const [x0,z0]=shoreAt(a.t0,a.k0),[x1,z1]=shoreAt(a.t1,a.k1);_t.set(lerp(x0,x1,q),0,lerp(z0,z1,q));let face=a.face;
