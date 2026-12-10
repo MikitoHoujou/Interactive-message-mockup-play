@@ -102,6 +102,9 @@ html.story #story{display:block}
 #story .title h2{margin:6px 0 14px;font-size:clamp(46px,9vw,112px);line-height:.95;text-shadow:0 0 22px rgba(250,249,245,.75),0 2px 0 rgba(250,249,245,.6)}
 #story .cue{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:14px;background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px}
 #story .cue i{font-style:normal;display:inline-block;animation:bob 1.6s ease-in-out infinite}
+#story .keys{margin-top:12px;font-size:13px;font-weight:500;color:var(--ink);text-shadow:0 0 8px var(--paper),0 0 8px var(--paper)}
+#story .keys kbd{display:inline-block;min-width:22px;margin:0 2px;padding:1px 5px;text-align:center;font:600 12px/1.4 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:5px}
+@media (pointer:coarse){#story .keys{display:none}}
 @keyframes bob{50%{transform:translateY(3px)}}
 #story .tipcard{left:50%;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px));transform:translate(-50%,var(--y,14px));background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;white-space:nowrap}
 #story .tp{display:none}
@@ -181,7 +184,7 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
 <div class="note" id="note"></div>
 <div id="scroll" aria-hidden="true"></div>
 <div id="story">
- <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker">Wild Tame · New Year 2027</div><h2>One wild year</h2><div class="cue">Scroll to begin <i aria-hidden="true">↓</i></div></div>
+ <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker">Wild Tame · New Year 2027</div><h2>One wild year</h2><div class="cue">Scroll to begin <i aria-hidden="true">↓</i></div><div class="keys">or use the arrow keys: <kbd>→</kbd><kbd>↓</kbd> play on, <kbd>←</kbd><kbd>↑</kbd> go back</div></div>
  <div class="sc tipcard" data-a="1.66" data-b="1.98"><span class="hv">Hover anyone to see who’s who</span><span class="tp">Tap anyone to see who’s who</span></div>
  <div class="sc stat" data-a="2.02" data-b="2.88"><b>0</b><span>projects</span></div>
  <div class="sc stat" data-a="3.28" data-b="3.94"><b>0</b><span>videos</span></div>
@@ -1638,14 +1641,21 @@ for(const s of STOPS)s.b.style.top=(s.p*100).toFixed(2)+'%';
 let dotOn=-1,NAV=0;
 function goU(u){navStop();const y=Math.round(pOfU(u)/P_END*scrollMax);holdLast=y;holdLock=null;scrollTo({top:y,behavior:'auto'})}// a jump never trips a milestone hold
 // the arrows and the stops glide there (the story plays through quickly on the way, and no hold stops it); touching the page or a key takes over at once
-function navStop(){if(navOn){cancelAnimationFrame(NAV);navOn=false}}
-function navTo(y1){navStop();const y0=scrollY;if(Math.abs(y1-y0)<3)return;const dp=Math.abs(y1-y0)/scrollMax*P_END,dur=RM?1:Math.min(3400,Math.max(800,dp*1300)),t0=performance.now();holdLock=null;navOn=true;
- const f=now=>{const k=Math.min(1,(now-t0)/dur),e=0.5-0.5*Math.cos(Math.PI*k);scrollTo(0,Math.round(y0+(y1-y0)*e));holdLast=scrollY;if(k<1)NAV=requestAnimationFrame(f);else{navOn=false;holdLast=y1}};NAV=requestAnimationFrame(f)}
+function navStop(){navQ=0;if(navOn){cancelAnimationFrame(NAV);navOn=false;navDir=0}}
+function navTo(y1,dir=0,ms=0){navStop();const y0=scrollY;if(Math.abs(y1-y0)<3)return;const dp=Math.abs(y1-y0)/scrollMax*P_END,dur=RM?1:ms||Math.min(3400,Math.max(800,dp*1300)),t0=performance.now();holdLock=null;navOn=true;navDir=dir;
+ const f=now=>{const k=Math.min(1,(now-t0)/dur),e=0.5-0.5*Math.cos(Math.PI*k);scrollTo(0,Math.round(y0+(y1-y0)*e));holdLast=scrollY;if(k<1)NAV=requestAnimationFrame(f);else{navOn=false;navDir=0;holdLast=y1;if(navQ){const d=navQ;navQ=0;navStep(d)}}};NAV=requestAnimationFrame(f)}
 const navU=u=>navTo(Math.round(pOfU(u)/P_END*scrollMax));
-function navStep(dir){const cur=scrollY/scrollMax;let t=null;if(dir>0)t=STOPS.find(s=>s.p>cur+0.008);else for(const s of STOPS)if(s.p<cur-0.008)t=s;if(t)navU(t.u)}
-for(const ev of ['wheel','touchstart','keydown'])addEventListener(ev,navStop,{passive:true});
-upB.onclick=()=>navStep(-1);dnB.onclick=()=>navStep(1);
-addEventListener('keydown',e=>{if(!STORY||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();navStep(1)}else if(e.key==='ArrowLeft'){e.preventDefault();navStep(-1)}});
+// the arrow keys (and the rail's previous / next): every press plays the story from one stop to the next in 4 seconds, the team walks there and claps on arrival. The stops are the chapters plus one at u 2.0,
+// where the crowd by the car has finished its chat (it would flash past inside one long leg). A second press in the same direction waits for the leg to end and then plays the next one; the other direction turns around at once
+const KSTOPS=[0,1.72,2.0,2.72,3.82,4.66,5.8,6.98].map(u=>({u,p:pOfU(u)/P_END})),LEG=4000;
+function navStep(dir){const cur=scrollY/scrollMax;let t=null;if(dir>0)t=KSTOPS.find(s=>s.p>cur+0.008);else for(const s of KSTOPS)if(s.p<cur-0.008)t=s;if(!t)return;
+ if(navOn&&navDir===dir){navQ=dir;return}
+ const o=KSTOPS[KSTOPS.indexOf(t)-dir],leg=o?Math.abs(t.p-o.p):0.1;navTo(Math.round(t.p*scrollMax),dir,Math.round(Math.min(LEG,Math.max(1200,LEG*Math.abs(t.p-cur)/leg))))}// a leg that starts partway (after a manual scroll) takes the same pace, not a full 4 s
+for(const ev of ['wheel','touchstart'])addEventListener(ev,navStop,{passive:true});
+addEventListener('keydown',e=>{if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key))navStop()},{passive:true});// the arrow keys handle themselves below
+const chStep=dir=>{const cur=scrollY/scrollMax;let t=null;if(dir>0)t=STOPS.find(s=>s.p>cur+0.008);else for(const s of STOPS)if(s.p<cur-0.008)t=s;if(t)navU(t.u)};
+upB.onclick=()=>chStep(-1);dnB.onclick=()=>chStep(1);
+addEventListener('keydown',e=>{if(!STORY||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();if(!e.repeat)navStep(d)});
 $('#story .again').onclick=()=>goU(0);
 function storyUI(u,dt){
  for(const c of SC){const o=ss(c.a,c.a+0.05,u)*(1-ss(c.b-0.05,c.b,u));if(Math.abs(o-c.o)>0.002){c.o=o;c.el.style.opacity=o.toFixed(3);c.el.classList.toggle('on',o>0.01);c.el.style.setProperty('--y',((1-o)*14).toFixed(1)+'px')}}
@@ -1674,7 +1684,7 @@ function updSay(u){const vw=innerWidth,vh=innerHeight;let prev=null;cam.updateMa
   if(prev&&Math.abs(x-prev.x)<(w+prev.w)/2+6&&y>prev.y-prev.h-6&&y-h<prev.y+6)y=prev.y-prev.h-8;// two bubbles never sit on each other
   el.style.setProperty('--tx',Math.min(88,Math.max(12,(px-(x-w/2))/w*100)).toFixed(1)+'%');el.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(y-h).toFixed(1)}px)`;el.style.opacity=o.toFixed(3);prev={x,y,w,h}}}
 function storyFrame(dt,t){
- uT=uOfP(clamp01(scrollY/scrollMax)*P_END);if(Math.abs(uT-uS)>0.6)uS=uT;else uS+=(uT-uS)*(1-Math.exp(-dt*(RM?30:LOWQ?4.5:3.4)));
+ uT=uOfP(clamp01(scrollY/scrollMax)*P_END);if(Math.abs(uT-uS)>0.6)uS=uT;else uS+=(uT-uS)*(1-Math.exp(-dt*(RM?30:navOn?8:LOWQ?4.5:3.4)));
  const u=uS,A=Aof(u);tod(u);
  if(ACTR)actors(dt,t,u,A);
  updFlags(dt,t,u);updBlooms(dt,t,u);
@@ -1689,7 +1699,7 @@ const stageBtn=$('#stage');
 const scrollEl=$('#scroll');scrollEl.style.height=(1080*(LOWQ?1:1.75)*P_END/U_END).toFixed(0)+'vh';
 function measure(){scrollMax=Math.max(1,document.documentElement.scrollHeight-innerHeight)}
 // a fast wheel or swipe that runs past a milestone is caught in the middle of its hold, and kept there while the gesture lasts (0.26 to 0.65 s with a wheel, 0.45 to 1 s with a swipe)
-const HL=LOWQ?[450,1000]:[260,650];let lastMove=0,navOn=false;
+const HL=LOWQ?[450,1000]:[260,650];let lastMove=0,navOn=false,navDir=0,navQ=0;
 addEventListener('scroll',()=>{const y=scrollY,now=performance.now();lastMove=now;if(!STORY||navOn){holdLast=y;holdLock=null;return}const L=holdLock;
  if(L){if(now<L.min||(now-L.ev<260&&now<L.max)){L.ev=now;if(Math.abs(y-L.y)>1)scrollTo(0,L.y);holdLast=L.y;return}holdLock=null}
  for(const [h] of HOLDS){const c=Math.round(pOfU(h)/P_END*scrollMax);if((holdLast<c-1&&y>c+1)||(holdLast>c+1&&y<c-1)){holdLock={y:c,min:now+HL[0],max:now+HL[1],ev:now};scrollTo(0,c);holdLast=c;return}}
