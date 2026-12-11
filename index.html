@@ -101,6 +101,8 @@ html.story #story{display:block}
 #story h2{margin:0;font-weight:800;letter-spacing:-.02em}
 #story .title h2{margin:6px 0 14px;font-size:clamp(46px,9vw,112px);line-height:.95;text-shadow:0 0 22px rgba(250,249,245,.75),0 2px 0 rgba(250,249,245,.6)}
 #story .cue{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:14px;background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px}
+#story .cue .tc{display:none}
+@media (pointer:coarse){#story .cue .tc{display:inline}#story .cue .mc{display:none}}
 #story .cue i{font-style:normal;display:inline-block;animation:bob 1.6s ease-in-out infinite}
 #story .keys{margin-top:12px;font-size:13px;font-weight:500;color:var(--ink);text-shadow:0 0 8px var(--paper),0 0 8px var(--paper)}
 #story .keys kbd{display:inline-block;min-width:22px;margin:0 2px;padding:1px 5px;text-align:center;font:600 12px/1.4 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:5px}
@@ -197,9 +199,8 @@ html[data-lang=ja] .shh,html[data-lang=ja] .shi figcaption{word-break:keep-all;o
 .ms{position:relative;width:38px;height:58px;border:3px solid var(--ink);border-radius:20px}
 .ms i{position:absolute;left:50%;top:10px;width:5px;height:13px;margin-left:-2.5px;border-radius:2px;background:var(--orange);animation:shWheel 1.5s ease-in infinite}
 .tpd{position:relative;width:84px;height:58px;border:3px solid var(--ink);border-radius:12px;overflow:hidden}
-.tpd i{position:absolute;top:21px;width:14px;height:14px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(248,106,72,.25);animation:shTpD 1.6s ease-in-out infinite}
-.tpd i:nth-child(1){left:23px}.tpd i:nth-child(2){left:47px}
-html.mac .tpd i{animation-name:shTpU}
+.tpd i{position:absolute;top:21px;width:14px;height:14px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(248,106,72,.25);animation:shTpP 1.4s ease-in-out infinite}
+.tpd i:nth-child(1){left:23px}.tpd i:nth-child(2){left:47px;animation-delay:.25s}
 .cvs{display:flex;flex-direction:column;align-items:center;margin-top:-2px}
 .cvs b{display:block;width:13px;height:13px;margin-top:-5px;border-right:4px solid var(--orange);border-bottom:4px solid var(--orange);border-radius:2px;transform:rotate(45deg);animation:shChev 1.5s ease-in-out infinite}
 .cvs b:nth-child(2){animation-delay:.18s}.cvs b:nth-child(3){animation-delay:.36s}
@@ -216,8 +217,7 @@ html.mac .tpd i{animation-name:shTpU}
 @keyframes shWheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:0}}
 @keyframes shBob{0%,100%{margin-bottom:0}50%{margin-bottom:6px}}
 @keyframes shChev{0%,100%{opacity:.2}40%{opacity:1}}
-@keyframes shTpD{0%{transform:translateY(-12px);opacity:0}20%{opacity:1}75%{opacity:1}100%{transform:translateY(12px);opacity:0}}
-@keyframes shTpU{0%{transform:translateY(12px);opacity:0}20%{opacity:1}75%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
+@keyframes shTpP{0%,100%{transform:scale(.8);opacity:.45}50%{transform:scale(1.08);opacity:1}}
 @media (prefers-reduced-motion:reduce){.swp .dot,.ms i,.tpd i,.cvs b{animation:none}.cvs b{opacity:.8}.swp .dot{transform:translateY(-22px)}}
 </style>
 </head>
@@ -252,7 +252,7 @@ html.mac .tpd i{animation-name:shTpU}
 <div class="note" id="note"></div>
 <div id="scroll" aria-hidden="true"></div>
 <div id="story">
- <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker"><x-en>Wild Tame · New Year 2027</x-en><x-ja>Wild Tame · 2027年 新年</x-ja></div><h2><x-en>One wild year</x-en><x-ja>ワイルドな一年</x-ja></h2><div class="cue"><x-en>Scroll to begin interaction</x-en><x-ja>スクロールしてはじめる</x-ja></div><div class="keys"><x-en>or play as video with the arrow keys</x-en><x-ja>または矢印キーで動画のように再生</x-ja> <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+ <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker"><x-en>Wild Tame · New Year 2027</x-en><x-ja>Wild Tame · 2027年 新年</x-ja></div><h2><x-en>One wild year</x-en><x-ja>ワイルドな一年</x-ja></h2><div class="cue"><x-en><span class="tc">Swipe up</span><span class="mc">Scroll down</span> to begin interaction</x-en><x-ja><span class="tc">上にスワイプして</span><span class="mc">下にスクロールして</span>はじめる</x-ja></div><div class="keys"><x-en>or play as video with the arrow keys</x-en><x-ja>または矢印キーで動画のように再生</x-ja> <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
  <div class="sc tipcard" data-a="1.66" data-b="1.98"><span class="hv"><x-en>Hover anyone to see who’s who</x-en><x-ja>だれかにカーソルを合わせると名前がわかります</x-ja></span><span class="tp"><x-en>Tap anyone to see who’s who</x-en><x-ja>だれかをタップすると名前がわかります</x-ja></span></div>
  <div class="sc stat" data-a="2.02" data-b="2.88"><b>0</b><span><x-en>projects</x-en><x-ja>プロジェクト</x-ja></span></div>
  <div class="sc stat" data-a="3.28" data-b="3.94"><b>0</b><span><x-en>videos</x-en><x-ja>動画</x-ja></span></div>
@@ -1853,7 +1853,6 @@ setMode(true);
 {const q=/[?&]u=([\d.]+)/.exec(location.search);if(q){const u=Math.min(U_END,parseFloat(q[1]));requestAnimationFrame(()=>{measure();goU(u);uS=u})}}
 
 /* language wiring: hooks that rewrite the script-made text, the opening picker and the toggle */
-if(/Mac/i.test(navigator.platform||navigator.userAgent)&&!matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('mac');// a Mac trackpad scrolls 'natural' by default: fingers move up to go down the page
 const langt=$('#langt'),lpEl=$('#langpick');
 langHooks.push(()=>{modeText();
  $('#bsLbl').textContent=L('Backstage password','バックステージのパスワード');$('#bsCancel').textContent=L('Cancel','キャンセル');$('#bsForm button[type=submit]').textContent=L('Open','開く');
