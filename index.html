@@ -747,7 +747,8 @@ function poseTeam(dt){tTeam+=dt;for(const p of team){const B=p.B,t=tTeam+p.ph;
 // animals: ithappy low-poly pack, horses painted as zebras; giraffe + sheep reshaped from the deer, elephant built on the horse rig (tools/reshape.py); each plays its idle loop
 const mixers=[],FACE=Math.PI/2;
 let ANI=null;
-const aniP=loadGLB('animals').then(g=>{const src={};for(const n of g.scene.children)src[n.name]=n;
+// the elephant is the supplied low-poly one (elephant.glb, built by tools/build_elephant.py on the same skeleton as the old one, so it takes its idle and walk clips); if that file fails, the old one stays
+const aniP=Promise.all([loadGLB('animals'),loadGLB('elephant').catch(e=>{console.warn('elephant',e);return null})]).then(([g,eg])=>{const src={};for(const n of g.scene.children)src[n.name]=n;if(eg){for(const n of eg.scene.children)src[n.name]=n;g.animations.unshift(...eg.animations)}
  const mat=tm('#FFFFFF',{vc:true,shade:'#D2CBD0'}),r=rng(77),proxyMat=new THREE.MeshBasicMaterial();ANI={src,mat,clips:g.animations};
  const CAST=[[0,'Giraffe',1.6,'Giraffe'],[0,'Giraffe',0.8,'Giraffe calf'],[0,'Elephant',1.1,'Elephant'],[0,'Zebra',1,'Zebra'],[0,'Zebra',0.6,'Zebra foal'],[0,'Tiger',1,'Tiger'],
   [1,'Penguin',1,'Penguin'],[1,'Penguin',0.92,'Penguin'],[1,'Penguin',0.6,'Penguin chick'],[1,'Sheep',1,'Sheep'],[1,'Chicken',1,'Chicken'],[1,'Dog',1,'Dog'],[1,'Cat',1,'Cat']];
