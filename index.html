@@ -159,6 +159,8 @@ html[data-lang=ja] #story .tipcard{word-break:keep-all;overflow-wrap:anywhere}
 #story .trk .st:hover span,#story .trk .st:focus-visible span{opacity:1}
 #story .trk .cap{opacity:1;font-size:11px;padding:2px 7px;top:auto;bottom:-6px;transform:none;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);right:22px}
 .stage{z-index:3;position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font:inherit;font-weight:600;font-size:12px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer;opacity:.85}
+html.story .stage.ghost{opacity:0;transition:opacity .2s}
+html.story .stage.ghost:hover,html.story .stage.ghost:focus-visible{opacity:.85}
 html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 128px)}
 .bsDlg{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(51,45,45,.35)}
 .bsDlg[hidden]{display:none}
@@ -1913,7 +1915,7 @@ loadGLB('koi').then(g=>{BAL.koi(g);for(const b of BAL.B)if(b.f&&b.f.o)b.f.o.trav
 Promise.allSettled([carP,pplP,aniP,horseP,rabP]).then(rs=>{const hg=rs[3].status==='fulfilled'?rs[3].value:null;if(hg&&ANI){for(const n of hg.scene.children)ANI.src[n.name]=n;ANI.clips.push(...hg.animations)}
  const rg=rs[4].status==='fulfilled'?rs[4].value:null;if(rg&&ANI)for(const n of rg.scene.children)ANI.src[n.name]=n;
  buildActors(rs[0].status==='fulfilled'?rs[0].value:null);if(STORY)setMode(true)});
-Promise.all([pplP,storeP]).then(()=>{stageBtn.hidden=mod.gh&&!/[?&]backstage/.test(location.search);/* the public Play link is what people receive: no Backstage button there unless ?backstage is in the address */if(/[?&]backstage/.test(location.search)){if(mod.canSave||bsOk)setMode(false);else bsOpen()}}).catch(()=>{});
+Promise.all([pplP,storeP]).then(()=>{stageBtn.hidden=false;stageBtn.classList.toggle('ghost',mod.gh);/* on the public Play link the Backstage button is still there (and still asks for the password) but invisible until you hover it */if(/[?&]backstage/.test(location.search)){if(mod.canSave||bsOk)setMode(false);else bsOpen()}}).catch(()=>{});
 if('scrollRestoration' in history)history.scrollRestoration='manual';// a reload starts again from the title, in the language already picked in this tab
 setMode(true);
 {const q=/[?&]u=([\d.]+)/.exec(location.search);if(q){const u=Math.min(U_END,parseFloat(q[1]));requestAnimationFrame(()=>{measure();goU(u);uS=u})}else scrollTo(0,0)}
