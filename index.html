@@ -1,13 +1,22 @@
 <!doctype html>
-<!-- Wild Tame New Year 2027: parts review sheet. Every piece laid out like the A·ARCH modelling reference sheets before the story is written. -->
-<html lang="en" data-lang="en" class="pick">
+<!-- Wild Tame New Year 2027: a scroll story. The parts review sheet it was built from stays behind the Backstage button. -->
+<html lang="en" data-lang="en" class="pick story">
 <head>
 <meta name="robots" content="noindex,nofollow">
+<meta property="og:url" content="https://mikitohoujou.github.io/Interactive-message-mockup-play/">
+<meta property="og:image" content="https://mikitohoujou.github.io/Interactive-message-mockup-play/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <script>window.WT_SAVED={"people":{"02":{"b":-0.9,"h":164,"hd":0.89},"03":{"b":0.3,"h":168,"hd":0.92},"05":{"b":0,"h":163.5,"hd":0.89},"10":{"b":-0.4,"h":163.5,"hd":0.93},"15":{"b":-1.1,"h":165.5,"hd":0.97},"20":{"b":1,"h":164.5,"hd":0.85},"25":{"b":-0.7,"h":160.5,"hd":0.95},"28":{"b":-0.7,"h":163.5,"hd":0.98},"34":{"b":1.8,"h":168,"hd":0.93}},"v":1};</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wild Tame New Year 2027 · Parts sheet</title>
-<meta name="claude:search" content="A scroll-driven 3D New Year story from Wild Tame, in English or Japanese (you pick on the first screen, and can switch any time), set in a low-poly, flat-colour world: scroll, or press the arrow keys to play it like a video, to follow a team of 34 people as they arrive by minivan, walk a trail past a lake, and meet giraffes, an elephant, a tiger, zebras, penguins, a rabbit and koi, with milestone cards along the way. It ends on a group photo and a Happy New Year card. A Backstage button opens the original parts reference sheet.">
+<title>Wild Tame · New Year 2027</title>
+<meta name="description" content="One wild year: a New Year card from Wild Tame.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wild Tame · New Year 2027">
+<meta property="og:description" content="One wild year: a New Year card from Wild Tame.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A scroll-driven 3D New Year story from Wild Tame, in English or Japanese (you pick on the first screen, and can switch any time), set in a low-poly, flat-colour world: scroll, or press the arrow keys to play it like a video, to follow a team of 34 people as they arrive by minivan, walk a trail past a lake, and meet giraffes, an elephant, a tiger, zebras, penguins, a rabbit and koi, with milestone cards along the way. It ends on a group photo and a Happy New Year card. The team can open the original parts reference sheet from a Backstage button.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700;800&display=swap" rel="stylesheet">
@@ -36,8 +45,14 @@ h1{margin:4px 0 6px;font-weight:800;font-size:clamp(26px,4.2vw,44px);line-height
 .lab.compact span{display:none}
 .lab em{font-style:normal;color:var(--orange);font-weight:700;margin-right:4px}
 #tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:5px 8px;border-radius:7px;transform:translate(12px,12px);opacity:0;transition:opacity .12s;white-space:nowrap}
+#tip.anch{transform:translate(-50%,calc(-100% - 12px));font-size:13px;padding:6px 10px;z-index:4}
+#tip.anch::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:var(--ink);transform:rotate(45deg);border-radius:0 0 2px 0}
+.pring{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border:3px solid var(--orange);border-radius:50%;box-shadow:0 0 0 3px rgba(250,249,245,.7);pointer-events:none;opacity:0;z-index:3}
+.pring.on{opacity:1;animation:pring 1.4s ease-out infinite}
+@keyframes pring{0%{transform:scale(.75)}60%{transform:scale(1.05)}100%{transform:scale(.75)}}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.04em;transition:opacity .5s;pointer-events:none}
 #load.gone{opacity:0}
+#load[hidden]{display:none}
 .note{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 10px;font-size:12px;display:none}
 .modbtn{z-index:3;position:fixed;right:max(18px,env(safe-area-inset-right));top:calc(max(18px,env(safe-area-inset-top)) + 44px);font:inherit;font-weight:600;font-size:13px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:6px 11px;cursor:pointer}
 .modbtn[aria-expanded=true]{background:var(--ink);color:#fff}
@@ -101,22 +116,26 @@ html.story #story{display:block}
 #story h2{margin:0;font-weight:800;letter-spacing:-.02em}
 #story .title h2{margin:6px 0 14px;font-size:clamp(46px,9vw,112px);line-height:.95;text-shadow:0 0 22px rgba(250,249,245,.75),0 2px 0 rgba(250,249,245,.6)}
 #story .cue{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:14px;background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px}
-#story .cue .tc{display:none}
-@media (pointer:coarse){#story .cue .tc{display:inline}#story .cue .mc{display:none}}
 #story .cue i{font-style:normal;display:inline-block;animation:bob 1.6s ease-in-out infinite}
 #story .keys{margin-top:12px;font-size:13px;font-weight:500;color:var(--ink);text-shadow:0 0 8px var(--paper),0 0 8px var(--paper)}
 #story .keys kbd{display:inline-block;min-width:22px;margin:0 2px;padding:1px 5px;text-align:center;font:600 12px/1.4 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:5px}
 @media (pointer:coarse){#story .keys{display:none}}
 @keyframes bob{50%{transform:translateY(3px)}}
-#story .tipcard{left:50%;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px));transform:translate(-50%,var(--y,14px));background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;white-space:nowrap}
+#story .tipcard{left:50%;bottom:max(66px,calc(env(safe-area-inset-bottom) + 60px));transform:translate(-50%,var(--y,14px));background:var(--ink);color:#fff;font-weight:600;font-size:14px;line-height:1.3;padding:8px 14px;border-radius:999px;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+html[data-lang=ja] #story .tipcard{word-break:keep-all;overflow-wrap:anywhere}
 #story .tp{display:none}
 @media (hover:none){#story .hv{display:none}#story .tp{display:inline}}
 #story .stat{left:max(22px,calc(env(safe-area-inset-left) + 18px));top:max(15vh,calc(env(safe-area-inset-top) + 20px));background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:14px 22px 16px;box-shadow:0 6px 0 rgba(51,45,45,.14);rotate:-2deg;min-width:210px}
 #story .stat b{display:block;font-weight:800;font-size:clamp(60px,8.5vw,112px);line-height:.9;color:var(--orange);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 #story .stat span{display:block;font-weight:700;font-size:clamp(18px,2vw,24px);margin-top:6px}
 #story .stat small{display:block;font-size:13px;opacity:.7;margin-top:4px;font-weight:500}
+#story .stat b .of{display:inline;margin-left:.3em;font-size:.3em;font-weight:700;letter-spacing:0;color:var(--ink);opacity:.55;vertical-align:.25em}
+#story .stat b .of[hidden]{display:none}
 #story .fin{left:50%;top:max(4vh,calc(env(safe-area-inset-top) + 12px));transform:translate(-50%,var(--y,14px));width:min(660px,calc(100vw - 28px));text-align:center;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:16px 22px 18px;box-shadow:0 6px 0 rgba(51,45,45,.14)}
-#story .fin>*{opacity:0}
+#story .fin>*{opacity:0;transition:opacity .3s ease-out}
+#story .fin.in>*{opacity:1}
+#story .fin.in>:nth-child(2){transition-delay:.1s}#story .fin.in>:nth-child(3){transition-delay:.2s}#story .fin.in>:nth-child(4){transition-delay:.3s}
+#story .fin .again{pointer-events:none}#story .fin.in .again{pointer-events:auto}
 #story .fin p{margin:0}
 #story .fin .l1{font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--orange)}
 #story .fin .l2{margin:8px auto 0;font-size:clamp(15px,1.7vw,18px);line-height:1.4;max-width:520px}
@@ -139,7 +158,6 @@ html.story #story{display:block}
 #story .trk .st span,#story .trk .cap{position:absolute;right:24px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}
 #story .trk .st:hover span,#story .trk .st:focus-visible span{opacity:1}
 #story .trk .cap{opacity:1;font-size:11px;padding:2px 7px;top:auto;bottom:-6px;transform:none;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);right:22px}
-#story .trk .st:first-of-type::after{content:"Start";position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
 .stage{z-index:3;position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font:inherit;font-weight:600;font-size:12px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer;opacity:.85}
 html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 128px)}
 .bsDlg{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(51,45,45,.35)}
@@ -151,15 +169,20 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
 .bsDlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .bsDlg button{font:inherit;font-weight:600;font-size:13px;padding:6px 12px;border-radius:6px;border:1.5px solid var(--ink);cursor:pointer;background:var(--paper);color:var(--ink)}
 .bsDlg button[type=submit]{background:var(--ink);color:var(--paper)}
+@media (max-width:720px){#story .rail{transition:opacity .3s,visibility .3s}#story .rail.away{opacity:0;visibility:hidden;pointer-events:none}}
 @media (max-width:720px){#story .stat{min-width:0;padding:10px 16px 12px;top:max(12px,calc(env(safe-area-inset-top) + 10px))}#story .rail{gap:9px}#story .nv{width:34px;height:34px}#story .title{top:max(7vh,calc(env(safe-area-inset-top) + 18px))}}
-@media (prefers-reduced-motion:reduce){#story .cue i{animation:none}}
+#story .nv:focus-visible,#story .trk .st:focus-visible,#story .again:focus-visible,.langt:focus-visible,.stage:focus-visible,.lpbtns button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+#c:focus{outline:none}
+@media (prefers-reduced-motion:reduce){#story .fin>*{transition:none!important}#story .nv.nudge,.shbox,.pring{animation:none!important}.shint{transition:none}}
 
 /* language: English / Japanese */
 x-en,x-ja{display:inline}
 html[data-lang=en] x-ja,html[data-lang=ja] x-en{display:none}
-html[data-lang=ja] #story .trk .st:first-of-type::after{content:"スタート";white-space:nowrap}
 html[data-lang=ja] #story h2{letter-spacing:0;line-height:1.1}
 html[data-lang=ja] #story .fin .l3{font-size:clamp(20px,3.6vw,38px);line-height:1.3}
+@media (max-width:480px){html[data-lang=ja] #story .fin .l3{font-size:min(4.8vw,21px)}}
+html[data-lang=ja] #story .stat span{white-space:nowrap;font-size:clamp(16px,1.8vw,22px)}
+html[data-lang=ja] #story .stat small{word-break:keep-all;overflow-wrap:anywhere}
 html[data-lang=ja] #story .fin p,html[data-lang=ja] #story .fin h2,html[data-lang=ja] #story .say{word-break:keep-all;overflow-wrap:anywhere}
 html[data-lang=ja] #story .fin .l1{letter-spacing:0;text-transform:none}
 html[data-lang=ja] #story .fin .l2{line-height:1.65}
@@ -189,6 +212,11 @@ html:not(.story) .langt,html.pick .langt{display:none}
 html:not(.story) .shint,html.pick .shint{display:none}
 .shbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 30px 14px;animation:shBob 2.4s ease-in-out infinite;background:var(--paper);border:2px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 rgba(51,45,45,.14);text-align:center}
 .shh{margin:0;font-weight:800;font-size:21px;line-height:1.25}
+.shs{margin:0;font-size:13px;font-weight:600;line-height:1.4;opacity:.78}
+.shs kbd{display:inline-block;min-width:20px;margin:0 1px;padding:0 4px;text-align:center;font:600 11px/1.4 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:5px}
+.shint.again .shs{display:none}
+.shtx{display:flex;flex-direction:column;gap:4px}
+html[data-lang=ja] .shs{word-break:keep-all;overflow-wrap:anywhere}
 .shh .m,.shint.again .shh .f{display:none}
 html[data-lang=ja] .shh,html[data-lang=ja] .shi figcaption{word-break:keep-all;overflow-wrap:anywhere}
 .shint.again .shh .m{display:inline}
@@ -207,9 +235,10 @@ html[data-lang=ja] .shh,html[data-lang=ja] .shi figcaption{word-break:keep-all;o
 @media (pointer:coarse){
  .shint .touch{display:block}.shint .mouse{display:none!important}
  .shbox{flex-direction:row;gap:14px;padding:10px 20px 10px 14px;text-align:left}
- .shh{order:2;font-size:19px;max-width:168px}
+ .shh{font-size:19px}
+ .shtx{max-width:190px}
 }
-.swp{order:1;position:relative;width:46px;height:96px;flex:none}
+.swp{position:relative;width:46px;height:96px;flex:none}
 .swp .ar{position:absolute;left:50%;top:3px;width:14px;height:14px;margin-left:-7px;border-left:3px solid var(--orange);border-top:3px solid var(--orange);border-radius:2px;transform:rotate(45deg)}
 .swp .tr{position:absolute;left:50%;top:24px;bottom:4px;border-left:3px dotted rgba(51,45,45,.3);transform:translateX(-50%)}
 .swp .dot{position:absolute;left:50%;bottom:4px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 7px rgba(248,106,72,.25);animation:shSwipe 1.8s cubic-bezier(.45,0,.3,1) infinite}
@@ -222,7 +251,7 @@ html[data-lang=ja] .shh,html[data-lang=ja] .shi figcaption{word-break:keep-all;o
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="3D reference sheet: the A·ARCH building on its nature tile, a white Alphard, 34 people, animals and film gear laid out on paper"></canvas>
+<canvas id="c" aria-label="Wild Tame New Year 2027: scroll to follow the team, the animals and the Alphard on a journey through a valley to the A·ARCH building"></canvas>
 <div class="top"><div class="kicker">Wild Tame · New Year 2027</div><h1>The set, unpacked</h1><div class="sub">Every piece for the New Year world, laid out for review.</div></div>
 <div class="hint">Drag to turn · scroll or pinch to zoom<br>Right-drag or two fingers to pan · hover a piece</div>
 <button type="button" class="modbtn" id="modbtn" aria-expanded="false" aria-controls="mod" hidden>Modify people</button>
@@ -248,31 +277,36 @@ html[data-lang=ja] .shh,html[data-lang=ja] .shi figcaption{word-break:keep-all;o
 <div id="labels"></div>
 <nav class="parts" aria-label="Parts list"></nav>
 <div id="tip" role="status" aria-live="polite"></div>
-<div id="load">Laying out the parts…</div>
+<div class="pring" id="pring" aria-hidden="true"></div>
+<div id="load">Setting up the valley…</div>
 <div class="note" id="note"></div>
 <div id="scroll" aria-hidden="true"></div>
 <div id="story">
- <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker"><x-en>Wild Tame · New Year 2027</x-en><x-ja>Wild Tame · 2027年 新年</x-ja></div><h2><x-en>One wild year</x-en><x-ja>ワイルドな一年</x-ja></h2><div class="cue"><x-en><span class="tc">Swipe up</span><span class="mc">Scroll down</span> to begin interaction</x-en><x-ja><span class="tc">上にスワイプして</span><span class="mc">下にスクロールして</span>はじめる</x-ja></div><div class="keys"><x-en>or play as video with the arrow keys</x-en><x-ja>または矢印キーで動画のように再生</x-ja> <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+ <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker"><x-en>Wild Tame · New Year 2027</x-en><x-ja>Wild Tame · 2027年 新年</x-ja></div><h2><x-en>One wild year</x-en><x-ja>ワイルドな一年</x-ja></h2></div>
  <div class="sc tipcard" data-a="1.66" data-b="1.98"><span class="hv"><x-en>Hover anyone to see who’s who</x-en><x-ja>だれかにカーソルを合わせると名前がわかります</x-ja></span><span class="tp"><x-en>Tap anyone to see who’s who</x-en><x-ja>だれかをタップすると名前がわかります</x-ja></span></div>
  <div class="sc stat" data-a="2.02" data-b="2.88"><b>0</b><span><x-en>projects</x-en><x-ja>プロジェクト</x-ja></span></div>
  <div class="sc stat" data-a="3.28" data-b="3.94"><b>0</b><span><x-en>videos</x-en><x-ja>動画</x-ja></span></div>
  <div class="sc stat" data-a="4.0" data-b="4.82"><b>0</b><span><x-en>designs</x-en><x-ja>デザイン</x-ja></span><small><x-en>graphics · slides · branding · print</x-en><x-ja>グラフィック · スライド · ブランディング · 印刷物</x-ja></small></div>
  <div class="sc stat" data-a="5.26" data-b="5.94"><b>0</b><span><x-en>happy clients</x-en><x-ja>ハッピーなクライアント</x-ja></span></div>
- <div class="sc fin" data-a="6.5" data-b="99"><p class="l1"><x-en>300+ projects. 70+ videos. 75+ designs. 45+ happy clients.</x-en><x-ja>300+のプロジェクト。70+の動画。75+のデザイン。45+のクライアント。</x-ja></p><p class="l2"><x-en>One wild year, made possible by you. Thank you, and here’s to an even wilder 2027.</x-en><x-ja>みなさんのおかげで、<wbr>ワイルドな一年になりました。<wbr>ありがとうございます。<wbr>2027年は、<wbr>さらにワイルドな年にしましょう。</x-ja></p><h2 class="l3"><x-en>Happy New Year from Wild Tame</x-en><x-ja>Wild Tameより、<wbr>あけましておめでとうございます</x-ja></h2><button type="button" class="again"><x-en>Back to the start</x-en><x-ja>最初に戻る</x-ja></button></div>
- <nav class="rail" aria-label="Journey: previous and next chapter"><button type="button" class="nv up" aria-label="Previous chapter" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5 8 5.5l5 5"/></svg></button><div class="trk"><i class="fill"></i><span class="cap e"><x-en>End</x-en><x-ja>おわり</x-ja></span></div><button type="button" class="nv dn" aria-label="Next chapter"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5l5-5"/></svg></button></nav>
+ <div class="sc fin" data-a="6.5" data-b="99"><p class="l1"><x-en>300+ projects. 70+ videos. 75+ designs. 45+ happy clients.</x-en><x-ja>300+のプロジェクト。<wbr>70+の動画。<wbr>75+のデザイン。<wbr>45+のクライアント。</x-ja></p><p class="l2"><x-en>One wild year, made possible by you. Thank you, and here’s to an even wilder 2027.</x-en><x-ja>みなさんのおかげで、<wbr>ワイルドな一年になりました。<wbr>ありがとうございます。<wbr>2027年は、<wbr>さらにワイルドな年にしましょう。</x-ja></p><h2 class="l3"><x-en>Happy New Year from Wild&nbsp;Tame</x-en><x-ja>Wild Tameより、<wbr>あけましておめでとう<wbr>ございます</x-ja></h2><button type="button" class="again"><x-en>Back to the start</x-en><x-ja>最初に戻る</x-ja></button></div>
+ <nav class="rail" aria-label="Journey: previous and next chapter"><button type="button" class="nv up" aria-label="Previous chapter" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5 8 5.5l5 5"/></svg></button><div class="trk"><i class="fill"></i></div><button type="button" class="nv dn" aria-label="Next chapter"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5l5-5"/></svg></button></nav>
 </div>
 <div class="langpick" id="langpick" role="dialog" aria-modal="true" aria-labelledby="lpT">
  <div class="lpbox"><div class="kicker">Wild Tame · New Year 2027</div><h2 id="lpT">Choose your language<small>言語を選んでください</small></h2>
  <div class="lpbtns"><button type="button" data-lang="en">English</button><button type="button" data-lang="ja">日本語</button></div></div>
 </div>
 <div class="shint" id="shint" aria-hidden="true"><div class="shbox">
- <p class="shh touch"><span class="f"><x-en>Swipe up to begin</x-en><x-ja>上にスワイプして<wbr>はじめる</x-ja></span><span class="m"><x-en>Keep swiping up</x-en><x-ja>そのまま<wbr>上にスワイプ</x-ja></span></p>
- <p class="shh mouse"><span class="f"><x-en>Scroll down to begin</x-en><x-ja>下にスクロールして<wbr>はじめる</x-ja></span><span class="m"><x-en>Keep scrolling down</x-en><x-ja>そのまま<wbr>下にスクロール</x-ja></span></p>
  <div class="swp touch"><i class="ar"></i><i class="tr"></i><i class="dot"></i></div>
+ <div class="shtx">
+  <p class="shh touch"><span class="f"><x-en>Swipe up to begin</x-en><x-ja>上にスワイプして<wbr>はじめる</x-ja></span><span class="m"><x-en>Keep swiping up</x-en><x-ja>そのまま<wbr>上にスワイプ</x-ja></span></p>
+  <p class="shh mouse"><span class="f"><x-en>Scroll down to begin</x-en><x-ja>下にスクロールして<wbr>はじめる</x-ja></span><span class="m"><x-en>Keep scrolling down</x-en><x-ja>そのまま<wbr>下にスクロール</x-ja></span></p>
+  <p class="shs touch"><x-en>Drag sideways to look around</x-en><x-ja>横にドラッグして<wbr>見回せます</x-ja></p>
+ </div>
  <div class="shi mouse">
   <figure><div class="ms"><i></i></div><div class="cvs"><b></b><b></b><b></b></div><figcaption><x-en>Mouse wheel</x-en><x-ja>マウスホイール</x-ja></figcaption></figure>
   <figure><div class="tpd"><i></i><i></i></div><div class="cvs"><b></b><b></b><b></b></div><figcaption><x-en>Trackpad: two fingers</x-en><x-ja>トラックパッド：2本指</x-ja></figcaption></figure>
  </div>
+ <p class="shs mouse"><x-en>Drag to look around · or play as video with the arrow keys</x-en><x-ja>ドラッグで見回せます · 矢印キーで動画のように再生</x-ja> <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></p>
 </div></div>
 <button type="button" class="langt" id="langt"><span data-lang="en">EN</span><span data-lang="ja">日本語</span></button>
 <button type="button" class="stage" id="stage" hidden>Backstage</button>
@@ -294,8 +328,8 @@ const $=s=>document.querySelector(s);
 const JA_PIECE={"Sheep":"ヒツジ","Lamb":"子ヒツジ","Cat":"ネコ","Ginger cat":"茶トラのネコ","Grey cat":"グレーのネコ","Horse":"ウマ","Penguin":"ペンギン","Penguin chick":"ペンギンのヒナ","Zebra":"シマウマ","Zebra foal":"シマウマの子","Tiger":"トラ","Giraffe":"キリン","Giraffe calf":"キリンの子","Elephant":"ゾウ","Rabbit":"ウサギ","Alphard (white)":"アルファード（ホワイト）","A·ARCH BLDG":"A·ARCHビル","Softbox light":"ソフトボックス","Fresnel lamp":"フレネルライト","C-stand + flag":"Cスタンド＋フラッグ","Reflector":"レフ板","Boom mic":"ブームマイク","Cinema camera":"シネマカメラ","Video monitor":"ビデオモニター","Apple boxes":"アップルボックス","Clapperboard":"カチンコ","Cable loop":"ケーブル","Sandbag":"砂袋","Director's chair":"ディレクターチェア"};
 let LANG='en';const langHooks=[];
 const L=(en,ja)=>LANG==='ja'?ja:en;
-const pn=s=>LANG==='ja'&&JA_PIECE[s]||s;/* hover names: animals, the car and the gear are translated; people keep their own names */
-function setLang(l,save){LANG=l==='ja'?'ja':'en';const d=document.documentElement;d.lang=LANG;d.dataset.lang=LANG;if(save)try{sessionStorage.setItem('wt-lang',LANG)}catch(e){}for(const f of langHooks)f()}
+const EN_PIECE={"A·ARCH BLDG":"A·ARCH building"};const pn=s=>LANG==='ja'?JA_PIECE[s]||s:EN_PIECE[s]||s;/* hover names: animals, the car and the gear are translated; people keep their own names */
+function setLang(l,save){LANG=l==='ja'?'ja':'en';const d=document.documentElement;d.lang=LANG;d.dataset.lang=LANG;document.title=L('Wild Tame · New Year 2027','Wild Tame · 2027年 新年');if(save)try{sessionStorage.setItem('wt-lang',LANG)}catch(e){}for(const f of langHooks)f()}
 
 /* palette: A·ARCH reference sheets + Wild Tame brand guide */
 const PAL={paper:'#FAF9F5',ink:'#332D2D',
@@ -859,7 +893,7 @@ Promise.all([pplP,aniP]).then(()=>{const p=team.find(q=>q.id==='12'),z0=ANI&&ANI
  const M=new THREE.Matrix4().compose(new V3(ua.pos.x*0.8,ua.pos.y+0.035*p.H-bb.min.y*k,0),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,FACE,0)),new V3(k,k,k));
  const holder=new Group();holder.matrixAutoUpdate=false;holder.matrix.multiplyMatrices(ch.mA.clone().invert(),M);holder.add(z);ch.b.add(holder);
  const clip=ANI.clips.find(a=>a.name==='Zebra|idle');if(clip){const mx=new THREE.AnimationMixer(z);mx.clipAction(clip).play();mixers.push(mx)}}).catch(e=>console.warn('zebra',e));
-Promise.allSettled([carP,pplP,aniP]).then(rs=>{$('#load').classList.add('gone');const bad=rs.filter(r=>r.status==='rejected');if(bad.length){const n=$('#note');n.style.display='block';n.textContent=L('Some models could not load: ','読み込めなかったモデルがあります：')+bad.map(b=>b.reason.message).join(', ')}frameAll(true)});
+Promise.allSettled([carP,pplP,aniP]).then(rs=>{{const l=$('#load');l.classList.add('gone');setTimeout(()=>{l.hidden=true},600)}const bad=rs.filter(r=>r.status==='rejected');if(bad.length){const n=$('#note');n.style.display='block';n.textContent=L('Some models could not load: ','読み込めなかったモデルがあります：')+bad.map(b=>b.reason.message).join(', ')}frameAll(true)});
 
 /* ---------- modify people: height, build and head size per person, saved as the page's default (the owner edits; everyone sees the saved line-up) ---------- */
 const mod={open:false,sel:null,colP:null,cols:[],canSave:false,readOk:false,ref:null,doc:null,msg:'',saving:false,local:/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)};
@@ -967,18 +1001,34 @@ function focusOn(id){for(const b of nav.children)b.setAttribute('aria-pressed',b
 const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 
 /* ---------- hover tooltip ---------- */
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('#tip');let ptrDirty=false,px=0,py=0,downAt=null,clickNow=false;
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),tip=$('#tip');let ptrDirty=false,px=0,py=0,downAt=null,clickNow=false,tapR=30,TAG=null;const pring=$('#pring'),_pv=new V3(),_pb=new THREE.Box3();
 cv.addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;ptrDirty=true});
 cv.addEventListener('pointerleave',()=>{tip.style.opacity=0});
 cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
-cv.addEventListener('pointerup',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<6){px=e.clientX;py=e.clientY;ptrDirty=true;clickNow=true}downAt=null});
+cv.addEventListener('pointerup',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<6){px=e.clientX;py=e.clientY;ptrDirty=true;clickNow=true;tapR=e.pointerType==='mouse'?14:32}downAt=null});
 function pick(){ptr.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);ray.setFromCamera(ptr,cam);const hits=ray.intersectObjects(STORY?storyPick:root.children,true);
  const shown=o=>{for(let q=o.parent;q;q=q.parent)if(!q.visible)return false;return true};
- const h=hits.find(h=>h.object.userData.piece&&shown(h.object));
+ let h=hits.find(h=>h.object.userData.piece&&shown(h.object));
+ if(!h&&STORY&&clickNow){const q=nearPick(px,py,tapR);if(q)h={object:q}}// the figures are small on a phone: a tap close to one counts
  const per=h&&h.object.userData.person;if(per&&per.wave<0)per.wave=0;
- if(clickNow&&mod.open&&per)selectP(per);clickNow=false;
+ if(clickNow&&mod.open&&per)selectP(per);
+ if(STORY&&clickNow){clickNow=false;if(h)pinTag(h.object);else unpinTag();return}
+ clickNow=false;if(TAG)return;
  if(h){tip.textContent=pn(h.object.userData.piece)+(mod.open&&per?' · '+per.cur.h.toFixed(1)+' cm':'');tip.style.left=px+'px';tip.style.top=py+'px';tip.style.opacity=1;cv.style.cursor='pointer'}else{tip.style.opacity=0;cv.style.cursor=''}}
-
+// the hit box of a story piece (people, animals and the rabbit have an invisible box that follows them)
+function proxyOf(g){if(g.userData._px===undefined){let f=null;g.traverse(m=>{if(!f&&m.isMesh&&!m.visible&&m.userData.piece)f=m});g.userData._px=f}return g.userData._px}
+function nearPick(x,y,R){let best=null,bd=R;
+ for(const g of storyPick){const q=proxyOf(g);if(!q||!g.visible)continue;let ok=true;for(let o=g.parent;o;o=o.parent)if(!o.visible){ok=false;break}if(!ok)continue;
+  _pb.setFromObject(q);_pb.getCenter(_pv).project(cam);if(_pv.z>1)continue;const d=Math.hypot((_pv.x*.5+.5)*innerWidth-x,(-_pv.y*.5+.5)*innerHeight-y);if(d<bd){bd=d;best=q}}
+ return best}
+function pinTag(o){let g=o;while(g&&!storyPick.includes(g))g=g.parent;TAG={q:(g&&proxyOf(g))||o,t:0};tip.textContent=pn(o.userData.piece);tip.classList.add('anch');pring.classList.add('on');cv.style.cursor='';placeTag()}
+function unpinTag(){if(!TAG)return;TAG=null;tip.classList.remove('anch');pring.classList.remove('on');pring.style.opacity='';tip.style.opacity=0}
+function placeTag(){_pb.setFromObject(TAG.q);_pb.getCenter(_pv);const cx=_pv.x,cz=_pv.z,y0=_pb.min.y,y1=_pb.max.y;
+ _pv.set(cx,y1,cz).project(cam);const z=_pv.z,tx=(_pv.x*.5+.5)*innerWidth,ty=(-_pv.y*.5+.5)*innerHeight;_pv.set(cx,y0,cz).project(cam);const by=(-_pv.y*.5+.5)*innerHeight;
+ if(z>1||tx<-40||tx>innerWidth+40){tip.style.opacity=0;pring.style.opacity='0';return}
+ const hh=Math.abs(by-ty),d=Math.max(38,hh*1.3),ring=hh<150,top=ring?(ty+by)/2-d/2:ty;
+ tip.style.left=Math.min(innerWidth-60,Math.max(60,tx)).toFixed(1)+'px';tip.style.top=Math.max(48,top).toFixed(1)+'px';tip.style.opacity=1;
+ pring.style.opacity=ring?'':'0';if(ring){pring.style.width=pring.style.height=d.toFixed(0)+'px';pring.style.margin=`${(-d/2).toFixed(0)}px 0 0 ${(-d/2).toFixed(0)}px`;pring.style.left=tx.toFixed(1)+'px';pring.style.top=((ty+by)/2).toFixed(1)+'px'}}
 /* ---------- render targets + post ---------- */
 const rtC=new THREE.WebGLRenderTarget(1,1,{samples:4});const dTex=new THREE.DepthTexture(1,1);
 const rtN=new THREE.WebGLRenderTarget(1,1,{depthTexture:dTex,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
@@ -1707,8 +1757,12 @@ function storyCam(dt,u){let i=0;while(i<CK.length-2&&u>CK[i+1].u)i++;const k0=CK
  {const TC=9*ss(6.08,6.14,u)*(1-ss(6.4,6.46,u)),cl=(x,z)=>hgt(x,z)+1.5+(hillR(x,z)>0.8?TC:0);// in the flight shots, clear the trees on the hills too
   let up=Math.max(0,cl(_cp.x,_cp.z)-_cp.y);for(let k=1;k<7;k++){const f=k/7,x=lerp(_cp.x,_ct.x,f),z=lerp(_cp.z,_ct.z,f),need=cl(x,z)-lerp(_cp.y,_ct.y,f);if(need>0)up=Math.max(up,need/(1-f))}_cp.y+=Math.min(40,up)}
  _cp.y=Math.max(_cp.y,hgt(_cp.x,_cp.z)+1.4);cam.position.copy(_cp);cam.lookAt(_ct);fadeNear(_cp,ss(0.86,0.96,u)*(1-ss(1.46,1.56,u)))}
-cv.addEventListener('pointerdown',e=>{if(!STORY)return;look.drag=true;look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY;look.idle=0});
-addEventListener('pointermove',e=>{if(!STORY||!look.drag||e.pointerId!==look.id)return;look.yaw=Math.max(-1.2,Math.min(1.2,look.yaw-(e.clientX-look.x)*0.005));look.pitch=Math.max(-0.3,Math.min(0.24,look.pitch+(e.clientY-look.y)*0.004));look.x=e.clientX;look.y=e.clientY;look.idle=0});
+cv.addEventListener('pointerdown',e=>{if(!STORY)return;look.drag=true;look.id=e.pointerId;look.x=look.x0=e.clientX;look.y=look.y0=e.clientY;look.idle=0;look.touch=e.pointerType!=='mouse';look.go=!look.touch});
+addEventListener('pointermove',e=>{if(!STORY||!look.drag||e.pointerId!==look.id)return;
+ /* on a touch screen an up or down swipe is the page scrolling: only a clearly sideways drag turns the valley, and only around, never tilting it */
+ if(!look.go){const dx=e.clientX-look.x0,dy=e.clientY-look.y0;if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){look.drag=false;return}if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.5)return;look.go=true;look.x=e.clientX;look.y=e.clientY}
+ look.yaw=Math.max(-1.2,Math.min(1.2,look.yaw-(e.clientX-look.x)*0.005));if(!look.touch)look.pitch=Math.max(-0.3,Math.min(0.24,look.pitch+(e.clientY-look.y)*0.004));look.x=e.clientX;look.y=e.clientY;look.idle=0;
+ if(Math.hypot(e.clientX-look.x0,e.clientY-look.y0)>20){hintMoved=true;lastMove=performance.now()}});
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>{look.drag=false});
 
 /* ---------- time of day: dawn → day → golden hour → sunset → dusk ---------- */
@@ -1726,15 +1780,17 @@ function tod(u){let i=0;while(i<TODK.length-2&&u>TODK[i+1][0])i++;const a=TP[TOD
 
 /* ---------- the overlay: chapter cards, counters, chapter dots ---------- */
 const SC=[...document.querySelectorAll('#story .sc')].map(el=>({el,a:+el.dataset.a,b:+el.dataset.b,num:el.querySelector('b'),o:-1,shown:0,txt:''}));
-const FIN=[...document.querySelectorAll('#story .fin > *')];
+const finEl=$('#story .fin');let finOn=false,NX=null,PV=null;
 const CHS=[[0,'Start'],[1.72,'Arrival'],[2.72,'300+ projects'],[3.82,'70+ videos'],[4.66,'75+ designs'],[5.8,'45+ happy clients'],[6.98,'Happy New Year']];
+const CHB=[0,1.0,2.0,3.24,3.96,5.22,6.46];// where each chapter begins: its card (or the car) comes up
 const CHJ=['スタート','到着','300+ プロジェクト','70+ 動画','75+ デザイン','45+ ハッピーなクライアント','あけましておめでとう'];
 // the journey rail: a line from Start to the end that fills as you scroll, a stop for each chapter, and arrows to the previous and next chapter
 const railEl=$('#story .rail'),trk=railEl.querySelector('.trk'),fillEl=trk.querySelector('.fill'),upB=railEl.querySelector('.up'),dnB=railEl.querySelector('.dn');
-const STOPS=CHS.map(([u,nm],i)=>{const b=document.createElement('button');b.type='button';b.className='st';b.setAttribute('aria-label',nm);b.innerHTML=i?`<span>${nm}</span>`:'';b.onclick=()=>navU(u);trk.insertBefore(b,trk.querySelector('.cap'));
+const STOPS=CHS.map(([u,nm],i)=>{const b=document.createElement('button');b.type='button';b.className='st';b.setAttribute('aria-label',nm);b.innerHTML=`<span>${nm}</span>`;b.onclick=()=>navU(u);trk.appendChild(b);
  return {u,nm,b,p:pOfU(u)/P_END}});
 for(const s of STOPS)s.b.style.top=(s.p*100).toFixed(2)+'%';
 let dotOn=-1,NAV=0;
+SC.forEach((c,i)=>{if(!c.num)return;c.num.textContent='';c.nv=document.createTextNode('0');c.of=document.createElement('span');c.of.className='of';c.of.textContent='/ '+[0,0,300,70,75,45][i]+'+';c.num.append(c.nv,c.of)});
 function goU(u){navStop();const y=Math.round(pOfU(u)/P_END*scrollMax);holdLast=y;holdLock=null;scrollTo({top:y,behavior:'auto'})}// a jump never trips a milestone hold
 // the arrows and the stops glide there (the story plays through quickly on the way, and no hold stops it); touching the page or a key takes over at once
 function navStop(){navQ=0;if(navOn){cancelAnimationFrame(NAV);navOn=false;navDir=0}}
@@ -1765,7 +1821,7 @@ function navStep(dir){const cur=scrollY/scrollMax;let t=null;if(dir>0)t=KSTOPS.f
  playTo(t.u,dir)}
 for(const ev of ['wheel','touchstart'])addEventListener(ev,navStop,{passive:true});
 addEventListener('keydown',e=>{if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key))navStop()},{passive:true});// the arrow keys handle themselves below
-const chStep=dir=>{const cur=scrollY/scrollMax;let t=null;if(dir>0)t=STOPS.find(s=>s.p>cur+0.008);else for(const s of STOPS)if(s.p<cur-0.008)t=s;if(t)navU(t.u)};
+const chStep=dir=>{const t=dir>0?NX:PV;if(t)navU(t.u)};
 upB.onclick=()=>chStep(-1);dnB.onclick=()=>chStep(1);
 addEventListener('keydown',e=>{if(!STORY||document.documentElement.classList.contains('pick')||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();if(!e.repeat)navStep(d)});
 $('#story .again').onclick=()=>{goU(0);hintMoved=false};
@@ -1773,19 +1829,25 @@ let hintMoved=false,hintOn=false;const shEl=$('#shint'),htmlEl=document.document
 function storyUI(u,dt){
  // the how-to-move hint: at the very start until the first scroll, and again whenever the story sits still for a few seconds
  if(scrollY>40||navOn)hintMoved=true;
- {const want=!htmlEl.classList.contains('pick')&&!navOn&&u<6.4&&(hintMoved?performance.now()-lastMove>4500:u<0.3);
+ // in a stretch with no card or bubble on screen it comes back sooner, so a quiet moment never looks like the end
+ {const quiet=performance.now()-lastMove,gap=!SC.some(c=>c.o>0.05)&&!SAY.some(q=>q.on),tipUp=SC[1]&&SC[1].o>0.02;
+  const want=!htmlEl.classList.contains('pick')&&!navOn&&u<6.4&&!tipUp&&(hintMoved?quiet>(gap?2200:4500):u<0.3);
   if(want!==hintOn){hintOn=want;shEl.classList.toggle('show',want);if(want)shEl.classList.toggle('again',hintMoved)}}
  for(const c of SC){const o=ss(c.a,c.a+0.05,u)*(1-ss(c.b-0.05,c.b,u));if(Math.abs(o-c.o)>0.002){c.o=o;c.el.style.opacity=o.toFixed(3);c.el.classList.toggle('on',o>0.01);c.el.style.setProperty('--y',((1-o)*14).toFixed(1)+'px')}}
- const nums=[null,null,[FLG.on,300],[Math.round(70*ss(3.34,3.8,u)),70],[BLM.on,75],[BAL.on,45]];
- nums.forEach((n,i)=>{if(!n||!SC[i]||!SC[i].num)return;const c=SC[i];c.shown+=(n[0]-c.shown)*Math.min(1,dt*7);if(Math.abs(n[0]-c.shown)<0.4)c.shown=n[0];
-  const v=Math.round(c.shown),txt=v>=n[1]?n[1]+'+':String(v);if(txt!==c.txt){c.txt=txt;c.num.textContent=txt}});
- FIN.forEach((el,i)=>{const o=ss(6.52+i*0.1,6.58+i*0.1,u);el.style.opacity=o.toFixed(3);el.style.pointerEvents=o>0.6?'auto':'none'});
- let d=0;for(let i=0;i<CHS.length;i++)if(u>=[0,1.0,2.0,2.9,3.95,4.8,5.95][i])d=i;if(d!==dotOn){dotOn=d;STOPS.forEach((s,i)=>{s.b.setAttribute('aria-current',i===d);s.b.classList.toggle('done',i<d)})}
- const cur=clamp01(scrollY/scrollMax),dis0=cur<0.008,dis1=cur>STOPS[STOPS.length-1].p-0.008;
- fillEl.style.height=(cur*100).toFixed(2)+'%';if(upB.disabled!==dis0)upB.disabled=dis0;if(dnB.disabled!==dis1){dnB.disabled=dis1;dnB.title=''}
+ const nums=[null,null,[FLG.on,300,2.72],[Math.round(70*ss(3.34,3.8,u)),70,3.82],[BLM.on,75,4.66],[BAL.on,45,5.8]];
+ // the count runs with the scene and snaps to the true number as soon as the chapter's stop is reached or passed (a fast flick never leaves a half count)
+ nums.forEach((n,i)=>{if(!n||!SC[i]||!SC[i].num)return;const c=SC[i],done=Math.max(u,uT)>=n[2]-0.02,tg=done?n[1]:n[0];c.shown+=(tg-c.shown)*Math.min(1,dt*14);if(done||Math.abs(tg-c.shown)<0.4)c.shown=tg;
+  const v=Math.round(c.shown),txt=v>=n[1]?n[1]+'+':String(v);if(txt!==c.txt){c.txt=txt;c.nv.nodeValue=txt;c.of.hidden=v>=n[1]}});
+ // the closing card: every line comes up together as soon as it arrives, at full strength (no slow scroll-linked fade)
+ {const on=u>=6.53;if(on!==finOn){finOn=on;finEl.classList.toggle('in',on);railEl.classList.toggle('away',on)}}// on a phone the rail steps aside so it never sits on the card
+ // the chapter on screen starts when its card comes up, so "next" is always the chapter after the one you are looking at
+ let d=0;for(let i=0;i<CHS.length;i++)if(uT>=CHB[i])d=i;if(d!==dotOn){dotOn=d;STOPS.forEach((s,i)=>{s.b.setAttribute('aria-current',i===d);s.b.classList.toggle('done',i<d)})}
+ const cur=clamp01(scrollY/scrollMax);NX=STOPS[d+1]||null;PV=d>0?STOPS[d-1]:cur>0.008?STOPS[0]:null;
+ fillEl.style.height=(cur*100).toFixed(2)+'%';if(upB.disabled!==!PV)upB.disabled=!PV;if(dnB.disabled!==!NX)dnB.disabled=!NX;
  // a few seconds without scrolling: the down arrow bobs to say there is more
- dnB.classList.toggle('nudge',!dis1&&!navOn&&performance.now()-lastMove>3000);
- const nx=STOPS.find(s=>s.p>cur+0.008),pv=[...STOPS].reverse().find(s=>s.p<cur-0.008);dnB.title=nx?L('Next: ','次へ：')+nx.nm:'';upB.title=pv?L('Back to: ','戻る：')+pv.nm:''}
+ dnB.classList.toggle('nudge',!!NX&&!navOn&&performance.now()-lastMove>3000);
+ dnB.title=NX?L('Next: ','次へ：')+NX.nm:'';upB.title=PV?L('Back to: ','戻る：')+PV.nm:'';
+ if(TAG){TAG.t+=dt;if(TAG.t>2.8)unpinTag();else placeTag()}}
 
 /* ---------- each frame in story mode ---------- */
 // a little chat in the arrival crowd: speech bubbles that follow their speaker's head (scroll-driven, like the cards)
@@ -1824,7 +1886,10 @@ addEventListener('scroll',()=>{const y=scrollY,now=performance.now();lastMove=no
 function modeText(){const st=STORY;stageBtn.textContent=st?L('Backstage','バックステージ'):L('Back to the story','ストーリーに戻る');
  cv.setAttribute('aria-label',st?L('Wild Tame New Year 2027: scroll to follow the team, the animals and the Alphard on a journey through a valley to the A·ARCH building','Wild Tame New Year 2027：スクロールして、チームと動物たちとアルファードが谷を抜けてA·ARCHビルへ向かう旅を追いかけます'):'3D reference sheet: the A·ARCH building on its nature tile, a white Alphard, 34 people, animals and film gear laid out on paper');
  $('#load').textContent=st?L('Setting up the valley…','谷を準備しています…'):'Laying out the parts…'}
-function setMode(st){STORY=st;document.documentElement.classList.toggle('story',st);root.visible=!st;storyRoot.visible=st;ctl.enabled=!st;fly=null;tip.style.opacity=0;cv.style.touchAction=st?'pan-y':'none';
+// on a phone held upright the picture sits a little lower: less empty foreground under the crowd, more sky under the cards
+function framing(){const W=innerWidth,H=innerHeight;if(STORY&&W<H)cam.setViewOffset(W,H,0,-Math.round(H*0.07),W,H);else cam.clearViewOffset()}
+addEventListener('resize',framing);
+function setMode(st){STORY=st;document.documentElement.classList.toggle('story',st);root.visible=!st;storyRoot.visible=st;ctl.enabled=!st;fly=null;tip.style.opacity=0;cv.style.touchAction=st?'pan-y':'none';unpinTag();framing();
  modeText();
  if(st){if(mod.open)openMod(false);for(const p of team){storyRoot.add(p.w);p.snap=true}if(ACTR)for(const a of ACTR.all)a.snap=true;measure()}
  else{for(const p of team){groups.people.add(p.w);p.w.visible=true;p.w.position.y=0;p.w.rotation.set(0,0,0);p.inner.position.y=0;p.wk=0}layoutTeam();
@@ -1848,9 +1913,10 @@ loadGLB('koi').then(g=>{BAL.koi(g);for(const b of BAL.B)if(b.f&&b.f.o)b.f.o.trav
 Promise.allSettled([carP,pplP,aniP,horseP,rabP]).then(rs=>{const hg=rs[3].status==='fulfilled'?rs[3].value:null;if(hg&&ANI){for(const n of hg.scene.children)ANI.src[n.name]=n;ANI.clips.push(...hg.animations)}
  const rg=rs[4].status==='fulfilled'?rs[4].value:null;if(rg&&ANI)for(const n of rg.scene.children)ANI.src[n.name]=n;
  buildActors(rs[0].status==='fulfilled'?rs[0].value:null);if(STORY)setMode(true)});
-Promise.all([pplP,storeP]).then(()=>{stageBtn.hidden=false;if(/[?&]backstage/.test(location.search)){if(mod.canSave||bsOk)setMode(false);else bsOpen()}}).catch(()=>{});
+Promise.all([pplP,storeP]).then(()=>{stageBtn.hidden=mod.gh&&!/[?&]backstage/.test(location.search);/* the public Play link is what people receive: no Backstage button there unless ?backstage is in the address */if(/[?&]backstage/.test(location.search)){if(mod.canSave||bsOk)setMode(false);else bsOpen()}}).catch(()=>{});
+if('scrollRestoration' in history)history.scrollRestoration='manual';// a reload starts again from the title, in the language already picked in this tab
 setMode(true);
-{const q=/[?&]u=([\d.]+)/.exec(location.search);if(q){const u=Math.min(U_END,parseFloat(q[1]));requestAnimationFrame(()=>{measure();goU(u);uS=u})}}
+{const q=/[?&]u=([\d.]+)/.exec(location.search);if(q){const u=Math.min(U_END,parseFloat(q[1]));requestAnimationFrame(()=>{measure();goU(u);uS=u})}else scrollTo(0,0)}
 
 /* language wiring: hooks that rewrite the script-made text, the opening picker and the toggle */
 const langt=$('#langt'),lpEl=$('#langpick');
@@ -1885,7 +1951,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  R.setRenderTarget(null);R.render(pScene,pCam);
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,rot,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get u(){return uS},set u(v){uS=v},sim(u0,u1,rate,cb){const dt=1/30;let t=0;for(let u=u0;u<=u1+1e-9;u+=rate*dt){t+=dt;actors(dt,t,u,Aof(u));cb&&cb(u)}},SEED,FLG,BLM,BAL,FLY,LOGO,smixers,storyPick};
+if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,rot,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get look(){return look},get u(){return uS},set u(v){uS=v},sim(u0,u1,rate,cb){const dt=1/30;let t=0;for(let u=u0;u<=u1+1e-9;u+=rate*dt){t+=dt;actors(dt,t,u,Aof(u));cb&&cb(u)}},SEED,FLG,BLM,BAL,FLY,LOGO,smixers,storyPick};
 </script>
 </body>
 </html>
