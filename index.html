@@ -184,7 +184,7 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
 <div class="note" id="note"></div>
 <div id="scroll" aria-hidden="true"></div>
 <div id="story">
- <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker">Wild Tame · New Year 2027</div><h2>One wild year</h2><div class="cue">Scroll to begin <i aria-hidden="true">↓</i></div><div class="keys">or use the arrow keys: <kbd>→</kbd><kbd>↓</kbd> play on, <kbd>←</kbd><kbd>↑</kbd> go back</div></div>
+ <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker">Wild Tame · New Year 2027</div><h2>One wild year</h2><div class="cue">Scroll to begin interaction</div><div class="keys">or play as video with the arrow keys <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
  <div class="sc tipcard" data-a="1.66" data-b="1.98"><span class="hv">Hover anyone to see who’s who</span><span class="tp">Tap anyone to see who’s who</span></div>
  <div class="sc stat" data-a="2.02" data-b="2.88"><b>0</b><span>projects</span></div>
  <div class="sc stat" data-a="3.28" data-b="3.94"><b>0</b><span>videos</span></div>
@@ -1642,15 +1642,31 @@ let dotOn=-1,NAV=0;
 function goU(u){navStop();const y=Math.round(pOfU(u)/P_END*scrollMax);holdLast=y;holdLock=null;scrollTo({top:y,behavior:'auto'})}// a jump never trips a milestone hold
 // the arrows and the stops glide there (the story plays through quickly on the way, and no hold stops it); touching the page or a key takes over at once
 function navStop(){navQ=0;if(navOn){cancelAnimationFrame(NAV);navOn=false;navDir=0}}
-function navTo(y1,dir=0,ms=0){navStop();const y0=scrollY;if(Math.abs(y1-y0)<3)return;const dp=Math.abs(y1-y0)/scrollMax*P_END,dur=RM?1:ms||Math.min(3400,Math.max(800,dp*1300)),t0=performance.now();holdLock=null;navOn=true;navDir=dir;
- const f=now=>{const k=Math.min(1,(now-t0)/dur),e=0.5-0.5*Math.cos(Math.PI*k);scrollTo(0,Math.round(y0+(y1-y0)*e));holdLast=scrollY;if(k<1)NAV=requestAnimationFrame(f);else{navOn=false;navDir=0;holdLast=y1;if(navQ){const d=navQ;navQ=0;navStep(d)}}};NAV=requestAnimationFrame(f)}
+function navTo(y1){navStop();const y0=scrollY;if(Math.abs(y1-y0)<3)return;const dp=Math.abs(y1-y0)/scrollMax*P_END,dur=RM?1:Math.min(3400,Math.max(800,dp*1300)),t0=performance.now();holdLock=null;navOn=true;
+ const f=now=>{const k=Math.min(1,(now-t0)/dur),e=0.5-0.5*Math.cos(Math.PI*k);scrollTo(0,Math.round(y0+(y1-y0)*e));holdLast=scrollY;if(k<1)NAV=requestAnimationFrame(f);else{navOn=false;holdLast=y1}};NAV=requestAnimationFrame(f)}
 const navU=u=>navTo(Math.round(pOfU(u)/P_END*scrollMax));
-// the arrow keys (and the rail's previous / next): every press plays the story from one stop to the next in 4 seconds, the team walks there and claps on arrival. The stops are the chapters plus one at u 2.0,
-// where the crowd by the car has finished its chat (it would flash past inside one long leg). A second press in the same direction waits for the leg to end and then plays the next one; the other direction turns around at once
-const KSTOPS=[0,1.72,2.0,2.72,3.82,4.66,5.8,6.98].map(u=>({u,p:pOfU(u)/P_END})),LEG=4000;
+// the arrow keys: every press plays the story on to the next stop (or back to the last one) and the team walks there and claps.
+// The stops are the chapters plus one at u 2.0, where the crowd by the car has finished its chat. How long a leg takes follows what happens in it:
+// the team walks at TEAM_MPS metres a second along the real trail (a brisk, cheerful march, so the figures never outrun their stride), and every other beat gets the time it needs
+// (the car's run in, one person out of the boot about every fifth of a second, a bubble long enough to read, the count and the logo rising, the koi rising on their balloons).
+// ?pace=1.5 plays everything half as fast again, ?pace=0.7 quicker. A second press in the same direction waits for the leg to end and then plays the next one; the other direction turns around at once.
+const KSTOPS=[0,1.72,2.0,2.72,3.82,4.66,5.8,6.98].map(u=>({u,p:pOfU(u)/P_END})),TEAM_MPS=4,PACE=(()=>{const m=/[?&]pace=(\d*\.?\d+)/.exec(location.search);return m&&+m[1]>=0.2&&+m[1]<=5?+m[1]:1})();
+const wsec=(a,b,f=1)=>(TR.ctrl(b)-(a<0?15:TR.ctrl(a)))/TEAM_MPS*f;// seconds to walk from trail point a to trail point b (a = -1 is the arrival spot, 15 m)
+const BEATS=[[0,0.66,3.5],[0.66,0.86,1],[0.86,1.44,5.5],[1.44,1.58,1.8],[1.58,2.0,9.2],// the camera comes down, the car races in and drifts, everyone climbs out (34 people, about 5 s) and talks
+ [2.0,2.72,wsec(-1,5)],[2.72,2.86,1.5],[2.86,3.26,wsec(5,9)],[3.26,3.82,6.5],// to the flags (300), the clap fades, on to the film set, the logo rises out of the lake and the videos count to 70
+ [3.82,3.92,1.2],[3.92,4.66,wsec(9,13,0.74/0.8)],[4.66,4.8,1.5],// the logo sinks, walk on through the meadow as the designs bloom (75)
+ [4.8,5.22,wsec(13,16)],[5.22,5.8,6],// to the jetty, the koi rise on their balloons and count to 45
+ [5.8,6.3,7],[6.3,6.56,4],[6.56,6.98,4],[6.98,7.2,1]];// the koi are carried off, everyone runs to the photo spot, the thank-you lines
+const TB=[0];for(const q of BEATS)TB.push(TB[TB.length-1]+q[2]);
+const TofU=u=>{if(u<=0)return 0;for(let i=0;i<BEATS.length;i++){const [a,b]=BEATS[i];if(u<=b)return TB[i]+(TB[i+1]-TB[i])*(u-a)/(b-a)}return TB[TB.length-1]};
+const UofT=t=>{for(let i=0;i<BEATS.length;i++)if(t<=TB[i+1]){const [a,b]=BEATS[i];return a+(b-a)*(t-TB[i])/(TB[i+1]-TB[i])}return BEATS[BEATS.length-1][1]};
+function playTo(u1,dir){navStop();const y1=Math.round(pOfU(u1)/P_END*scrollMax);if(Math.abs(y1-scrollY)<3)return;
+ const T0=TofU(uOfP(clamp01(scrollY/scrollMax)*P_END)),T1=TofU(u1),dur=RM?1:Math.max(600,Math.abs(T1-T0)*1000*PACE),t0=performance.now();holdLock=null;navOn=true;navDir=dir;
+ const f=now=>{const k=Math.min(1,(now-t0)/dur),y=k<1?Math.round(pOfU(UofT(T0+(T1-T0)*k))/P_END*scrollMax):y1;scrollTo(0,y);holdLast=scrollY;
+  if(k<1)NAV=requestAnimationFrame(f);else{navOn=false;navDir=0;holdLast=y1;if(navQ){const d=navQ;navQ=0;navStep(d)}}};NAV=requestAnimationFrame(f)}
 function navStep(dir){const cur=scrollY/scrollMax;let t=null;if(dir>0)t=KSTOPS.find(s=>s.p>cur+0.008);else for(const s of KSTOPS)if(s.p<cur-0.008)t=s;if(!t)return;
  if(navOn&&navDir===dir){navQ=dir;return}
- const o=KSTOPS[KSTOPS.indexOf(t)-dir],leg=o?Math.abs(t.p-o.p):0.1;navTo(Math.round(t.p*scrollMax),dir,Math.round(Math.min(LEG,Math.max(1200,LEG*Math.abs(t.p-cur)/leg))))}// a leg that starts partway (after a manual scroll) takes the same pace, not a full 4 s
+ playTo(t.u,dir)}
 for(const ev of ['wheel','touchstart'])addEventListener(ev,navStop,{passive:true});
 addEventListener('keydown',e=>{if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key))navStop()},{passive:true});// the arrow keys handle themselves below
 const chStep=dir=>{const cur=scrollY/scrollMax;let t=null;if(dir>0)t=STOPS.find(s=>s.p>cur+0.008);else for(const s of STOPS)if(s.p<cur-0.008)t=s;if(t)navU(t.u)};
@@ -1672,7 +1688,7 @@ function storyUI(u,dt){
 
 /* ---------- each frame in story mode ---------- */
 // a little chat in the arrival crowd: speech bubbles that follow their speaker's head (scroll-driven, like the cards)
-const SAY=[{id:'04',who:'Jeremy',txt:'No way that car can fit all of us.',a:1.77,b:1.95},{id:'01',who:'Joseph',txt:'Hey, if it can fit all the gear from the gear room, it can fit all 33 of us.',a:1.89,b:2.07}],_sv=new V3();
+const SAY=[{id:'04',who:'Jeremy',txt:'There’s no way that car fits all of us.',a:1.77,b:1.95},{id:'01',who:'Joseph',txt:'Come on, if all the gear from the gear room can fit in there, all 33 of us can.',a:1.89,b:2.07}],_sv=new V3();
 for(const s of SAY){const el=document.createElement('div');el.className='say';const b=document.createElement('b'),t=document.createElement('span');b.textContent=s.who;t.textContent=s.txt;el.append(b,t);$('#story').append(el);s.el=el;s.on=false}
 function updSay(u){const vw=innerWidth,vh=innerHeight;let prev=null;cam.updateMatrixWorld();
  for(const s of SAY){const el=s.el,o=ss(s.a,s.a+0.03,u)*(1-ss(s.b-0.03,s.b,u)),p=s.p||(s.p=team.find(q=>q.id===s.id));
