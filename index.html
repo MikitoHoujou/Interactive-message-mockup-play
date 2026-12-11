@@ -1391,19 +1391,24 @@ function mkAni(kind,sc,nm,rc){const src=ANI&&ANI.src[kind];if(!src)return null;c
  const cc=bb.getCenter(new V3()),top=new V3(cc.x,bb.max.y*(kind==='Giraffe'?0.56:kind==='Elephant'?0.86:0.82),cc.z);
  storyRoot.add(w);storyPick.push(w);return {w,inner,o,mx,ai,aw,kind,nm,top,sc,size:Math.max(bs.x,bs.z),wid:Math.min(bs.x,bs.z),sp:new V3(),px0:0,pz0:0,hd:0,spd:0,snap:true}}
 function aniPose(a){const m=ss(0.12,0.55,a.spd/Math.max(0.5,a.size*0.6));if(a.aw){a.aw.setEffectiveWeight(m);a.aw.timeScale=Math.min(2.6,Math.max(0.6,a.spd/(a.size*0.8)))}if(a.ai)a.ai.setEffectiveWeight(1-m)}
-// a grey-white rabbit, made here from a few parts (body, head, ears, legs, tail) so it can hop: it keeps beside Pascal wherever he goes
+// the rabbit keeps beside Pascal wherever he goes. It is the supplied cartoon rabbit (rabbit.glb, one static mesh, decimated, colours baked to vertices) that hops as a whole;
+// if that file does not load, a grey-white one is made here from a few parts (body, head, ears, legs, tail) instead
 function mkRabbit(nm){
  const BD='#DDDBD8',BL='#F2F0ED',PK='#E6B6B3',DK='#37313A',w=new Group(),inner=new Group(),pitch=new Group(),rig=new Group(),rr=rng(2027);
  w.add(inner);inner.add(pitch);pitch.add(rig);pitch.position.y=0.17;rig.position.y=-0.17;w.userData.piece=nm;// the body pitches about its middle; modelled facing +z with its feet on y=0
  const part=(build,x,y,z,par=rig)=>{const k=new Kit();build(k);const g=k.group(nm);g.position.set(x,y,z);par.add(g);return g};
+ const RS=typeof ANI!=='undefined'&&ANI&&ANI.src&&ANI.src.Rabbit;let head,ears,hind,fore;
+ if(RS){const o=RS.clone(true);o.traverse(m=>{if(m.isMesh){m.material=ANI.mat;m.frustumCulled=false}});rig.add(o);head=new Group();ears=[];hind=[];fore=[]}
+ else{
  part(k=>{k.ball(BD,0.13,[0,0.17,0],[0.88,0.92,1.25],[0,0,0],9,6);k.ball(BL,0.1,[0,0.105,0.03],[0.8,0.6,1.2],[0,0,0],8,5);k.ball(BL,0.05,[0,0.2,-0.2],[1,1,1],[0,0,0],8,6)},0,0,0);
- const head=part(k=>{k.ball(BD,0.085,[0,0.04,0.04],[0.95,0.92,1.1],[0,0,0],9,7);k.ball(BL,0.045,[0,0,0.115],[1,0.8,1],[0,0,0],8,6);k.ball(PK,0.014,[0,0.014,0.158],[1,0.8,0.8],[0,0,0],6,5);
+ head=part(k=>{k.ball(BD,0.085,[0,0.04,0.04],[0.95,0.92,1.1],[0,0,0],9,7);k.ball(BL,0.045,[0,0,0.115],[1,0.8,1],[0,0,0],8,6);k.ball(PK,0.014,[0,0.014,0.158],[1,0.8,0.8],[0,0,0],6,5);
   for(const sd of [-1,1])k.ball(DK,0.018,[sd*0.068,0.07,0.09],[1,1,1],[0,0,0],6,5)},0,0.25,0.17);
- const ears=[-1,1].map(sd=>{const g=part(k=>{k.ball(BD,0.03,[0,0.085,0],[0.5,3,0.8],[0,0,0],7,6);k.ball(PK,0.022,[0,0.085,0.01],[0.38,2.65,0.5],[0,0,0],6,5)},sd*0.035,0.09,0,head);g.userData.sd=sd;g.rotation.z=sd*0.16;return g});
- const hind=[-1,1].map(sd=>part(k=>{k.ball(BD,0.09,[0,-0.01,0],[0.55,1,1.15],[0,0,0],8,6);k.rod(BD,[0,-0.04,0.01],[0,-0.115,0.06],0.024,6);k.ball(BL,0.04,[0,-0.125,0.07],[0.7,0.4,2],[0,0,0],6,5)},sd*0.095,0.16,-0.07));
- const fore=[-1,1].map(sd=>part(k=>{k.ball(BD,0.03,[0,-0.055,0],[0.6,2,0.7],[0,0,0],6,5);k.ball(BL,0.026,[0,-0.105,0.015],[1,0.55,1.3],[0,0,0],6,5)},sd*0.045,0.12,0.12));
+ ears=[-1,1].map(sd=>{const g=part(k=>{k.ball(BD,0.03,[0,0.085,0],[0.5,3,0.8],[0,0,0],7,6);k.ball(PK,0.022,[0,0.085,0.01],[0.38,2.65,0.5],[0,0,0],6,5)},sd*0.035,0.09,0,head);g.userData.sd=sd;g.rotation.z=sd*0.16;return g});
+ hind=[-1,1].map(sd=>part(k=>{k.ball(BD,0.09,[0,-0.01,0],[0.55,1,1.15],[0,0,0],8,6);k.rod(BD,[0,-0.04,0.01],[0,-0.115,0.06],0.024,6);k.ball(BL,0.04,[0,-0.125,0.07],[0.7,0.4,2],[0,0,0],6,5)},sd*0.095,0.16,-0.07));
+ fore=[-1,1].map(sd=>part(k=>{k.ball(BD,0.03,[0,-0.055,0],[0.6,2,0.7],[0,0,0],6,5);k.ball(BL,0.026,[0,-0.105,0.015],[1,0.55,1.3],[0,0,0],6,5)},sd*0.045,0.12,0.12));
+ }
  w.traverse(m=>{if(m.isMesh)m.raycast=()=>{}});
- const px=new Mesh(new THREE.BoxGeometry(0.3,0.5,0.5),new THREE.MeshBasicMaterial());px.position.set(0,0.25,0);px.visible=false;px.userData.piece=nm;w.add(px);
+ const px=new Mesh(new THREE.BoxGeometry(0.26,0.4,0.5),new THREE.MeshBasicMaterial());px.position.set(0,0.2,0);px.visible=false;px.userData.piece=nm;w.add(px);
  storyRoot.add(w);storyPick.push(w);
  const a={w,inner,nm,kind:'Rabbit',sc:1,size:0.5,wid:0.22,top:new V3(0,0.36,0),sp:new V3(),px0:0,pz0:0,hd:0,spd:0,snap:true,hy:0,hk:0,hi:1+rr()*2,bud:1};
  // the hop: up and forward with the ears flopping back and the hind legs trailing, then a small crouch on landing; at rest it hops on the spot now and then
@@ -1739,9 +1744,10 @@ $('#bsForm').onsubmit=async e=>{e.preventDefault();let h='';
  bsOk=true;try{sessionStorage.setItem('wt-bs',BS_HASH)}catch(err){}bsDlg.hidden=true;if(mod.gh){mod.canSave=true;mBtn.hidden=false;renderMod()}setMode(false)};
 stageBtn.onclick=()=>{if(!STORY||mod.canSave||bsOk)setMode(!STORY);else bsOpen()};
 addEventListener('resize',measure);
-const horseP=loadGLB('horse');loadGLB('logo').then(g=>LOGO.build(g)).catch(e=>console.warn('logo',e));
+const horseP=loadGLB('horse'),rabP=loadGLB('rabbit');loadGLB('logo').then(g=>LOGO.build(g)).catch(e=>console.warn('logo',e));
 loadGLB('koi').then(g=>{BAL.koi(g);for(const b of BAL.B)if(b.f&&b.f.o)b.f.o.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox;m.material.uniforms.uC.value.addVectors(bb.min,bb.max).multiplyScalar(0.5);m.material.uniforms.uH.value.subVectors(bb.max,bb.min).multiplyScalar(0.5)}})}).catch(e=>console.warn('koi',e));
-Promise.allSettled([carP,pplP,aniP,horseP]).then(rs=>{const hg=rs[3].status==='fulfilled'?rs[3].value:null;if(hg&&ANI){for(const n of hg.scene.children)ANI.src[n.name]=n;ANI.clips.push(...hg.animations)}
+Promise.allSettled([carP,pplP,aniP,horseP,rabP]).then(rs=>{const hg=rs[3].status==='fulfilled'?rs[3].value:null;if(hg&&ANI){for(const n of hg.scene.children)ANI.src[n.name]=n;ANI.clips.push(...hg.animations)}
+ const rg=rs[4].status==='fulfilled'?rs[4].value:null;if(rg&&ANI)for(const n of rg.scene.children)ANI.src[n.name]=n;
  buildActors(rs[0].status==='fulfilled'?rs[0].value:null);if(STORY)setMode(true)});
 Promise.all([pplP,storeP]).then(()=>{stageBtn.hidden=false;if(/[?&]backstage/.test(location.search)){if(mod.canSave||bsOk)setMode(false);else bsOpen()}}).catch(()=>{});
 setMode(true);
