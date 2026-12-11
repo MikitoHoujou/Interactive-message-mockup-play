@@ -1,20 +1,20 @@
 <!doctype html>
 <!-- Wild Tame New Year 2027: parts review sheet. Every piece laid out like the A·ARCH modelling reference sheets before the story is written. -->
-<html lang="en">
+<html lang="en" data-lang="en" class="pick">
 <head>
 <meta name="robots" content="noindex,nofollow">
 <script>window.WT_SAVED={"people":{"02":{"b":-0.9,"h":164,"hd":0.89},"03":{"b":0.3,"h":168,"hd":0.92},"05":{"b":0,"h":163.5,"hd":0.89},"10":{"b":-0.4,"h":163.5,"hd":0.93},"15":{"b":-1.1,"h":165.5,"hd":0.97},"20":{"b":1,"h":164.5,"hd":0.85},"25":{"b":-0.7,"h":160.5,"hd":0.95},"28":{"b":-0.7,"h":163.5,"hd":0.98},"34":{"b":1.8,"h":168,"hd":0.93}},"v":1};</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wild Tame New Year 2027 · Parts sheet</title>
-<meta name="claude:search" content="A scroll-driven 3D New Year story from Wild Tame in a low-poly, flat-colour world: scroll, or press the arrow keys to play it like a video, to follow a team of 34 people as they arrive by minivan, walk a trail past a lake, and meet giraffes, an elephant, a tiger, zebras, penguins, a rabbit and koi, with milestone cards along the way. It ends on a group photo and a Happy New Year card. A Backstage button opens the original parts reference sheet.">
+<meta name="claude:search" content="A scroll-driven 3D New Year story from Wild Tame, in English or Japanese (you pick on the first screen, and can switch any time), set in a low-poly, flat-colour world: scroll, or press the arrow keys to play it like a video, to follow a team of 34 people as they arrive by minivan, walk a trail past a lake, and meet giraffes, an elephant, a tiger, zebras, penguins, a rabbit and koi, with milestone cards along the way. It ends on a group photo and a Happy New Year card. A Backstage button opens the original parts reference sheet.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Noto+Sans+JP:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#332D2D;--paper:#FAF9F5;--orange:#F86A48;--board:#EFEBE4;--mint:#B7DEB3;--grey:#EDEDED}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Rubik,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Rubik,"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #c:active{cursor:grabbing}
 .top{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));pointer-events:none;max-width:min(520px,calc(100vw - 36px))}
@@ -151,6 +151,35 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
 .bsDlg button[type=submit]{background:var(--ink);color:var(--paper)}
 @media (max-width:720px){#story .stat{min-width:0;padding:10px 16px 12px;top:max(12px,calc(env(safe-area-inset-top) + 10px))}#story .rail{gap:9px}#story .nv{width:34px;height:34px}#story .title{top:max(7vh,calc(env(safe-area-inset-top) + 18px))}}
 @media (prefers-reduced-motion:reduce){#story .cue i{animation:none}}
+
+/* language: English / Japanese */
+x-en,x-ja{display:inline}
+html[data-lang=en] x-ja,html[data-lang=ja] x-en{display:none}
+html[data-lang=ja] #story .trk .st:first-of-type::after{content:"スタート";white-space:nowrap}
+html[data-lang=ja] #story h2{letter-spacing:0;line-height:1.1}
+html[data-lang=ja] #story .fin .l3{font-size:clamp(20px,3.6vw,38px);line-height:1.3}
+html[data-lang=ja] #story .fin p,html[data-lang=ja] #story .fin h2,html[data-lang=ja] #story .say{word-break:keep-all;overflow-wrap:anywhere}
+html[data-lang=ja] #story .fin .l1{letter-spacing:0;text-transform:none}
+html[data-lang=ja] #story .fin .l2{line-height:1.65}
+html[data-lang=ja] #story .say{line-height:1.5}
+html[data-lang=ja] #story .stat small{letter-spacing:0}
+.langpick{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;background:rgba(250,249,245,.84);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+html.pick .langpick{display:grid}
+html.pick,html.pick body{overflow:hidden!important}
+html.pick #load,html.pick #stage{visibility:hidden}
+.lpbox{text-align:center;max-width:540px}
+.lpbox .kicker{display:inline-block;font-size:12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:4px 11px}
+.lpbox h2{margin:14px 0 24px;font-weight:800;font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.01em}
+.lpbox h2 small{display:block;margin-top:8px;font-size:.52em;font-weight:700;letter-spacing:0;opacity:.8}
+.lpbtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.lpbtns button{font:inherit;font-weight:800;font-size:clamp(20px,3vw,26px);min-width:176px;padding:14px 28px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 rgba(51,45,45,.16);transition:transform .12s,background .12s,color .12s}
+.lpbtns button:hover,.lpbtns button:focus-visible{background:var(--orange);border-color:var(--orange);color:#fff;transform:translateY(-2px)}
+.lpbtns button:active{transform:translateY(2px);box-shadow:none}
+.langt{z-index:3;position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;font:inherit;font-weight:700;font-size:12px;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:3px;cursor:pointer}
+.langt span{padding:4px 10px;border-radius:999px;line-height:1.2}
+html[data-lang=en] .langt [data-lang=en],html[data-lang=ja] .langt [data-lang=ja]{background:var(--ink);color:#fff}
+html:not(.story) .langt,html.pick .langt{display:none}
+@media (prefers-reduced-motion:reduce){.lpbtns button{transition:none}}
 </style>
 </head>
 <body>
@@ -184,15 +213,20 @@ html:not(.story) .stage{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) 
 <div class="note" id="note"></div>
 <div id="scroll" aria-hidden="true"></div>
 <div id="story">
- <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker">Wild Tame · New Year 2027</div><h2>One wild year</h2><div class="cue">Scroll to begin interaction</div><div class="keys">or play as video with the arrow keys <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
- <div class="sc tipcard" data-a="1.66" data-b="1.98"><span class="hv">Hover anyone to see who’s who</span><span class="tp">Tap anyone to see who’s who</span></div>
- <div class="sc stat" data-a="2.02" data-b="2.88"><b>0</b><span>projects</span></div>
- <div class="sc stat" data-a="3.28" data-b="3.94"><b>0</b><span>videos</span></div>
- <div class="sc stat" data-a="4.0" data-b="4.82"><b>0</b><span>designs</span><small>graphics · slides · branding · print</small></div>
- <div class="sc stat" data-a="5.26" data-b="5.94"><b>0</b><span>happy clients</span></div>
- <div class="sc fin" data-a="6.5" data-b="99"><p class="l1">300+ projects. 70+ videos. 75+ designs. 45+ happy clients.</p><p class="l2">One wild year, made possible by you. Thank you, and here’s to an even wilder 2027.</p><h2 class="l3">Happy New Year from Wild Tame</h2><button type="button" class="again">Back to the start</button></div>
- <nav class="rail" aria-label="Journey: previous and next chapter"><button type="button" class="nv up" aria-label="Previous chapter" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5 8 5.5l5 5"/></svg></button><div class="trk"><i class="fill"></i><span class="cap e">End</span></div><button type="button" class="nv dn" aria-label="Next chapter"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5l5-5"/></svg></button></nav>
+ <div class="sc title" data-a="-1" data-b="0.42"><div class="kicker"><x-en>Wild Tame · New Year 2027</x-en><x-ja>Wild Tame · 2027年 新年</x-ja></div><h2><x-en>One wild year</x-en><x-ja>ワイルドな一年</x-ja></h2><div class="cue"><x-en>Scroll to begin interaction</x-en><x-ja>スクロールしてはじめる</x-ja></div><div class="keys"><x-en>or play as video with the arrow keys</x-en><x-ja>または矢印キーで動画のように再生</x-ja> <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+ <div class="sc tipcard" data-a="1.66" data-b="1.98"><span class="hv"><x-en>Hover anyone to see who’s who</x-en><x-ja>だれかにカーソルを合わせると名前がわかります</x-ja></span><span class="tp"><x-en>Tap anyone to see who’s who</x-en><x-ja>だれかをタップすると名前がわかります</x-ja></span></div>
+ <div class="sc stat" data-a="2.02" data-b="2.88"><b>0</b><span><x-en>projects</x-en><x-ja>プロジェクト</x-ja></span></div>
+ <div class="sc stat" data-a="3.28" data-b="3.94"><b>0</b><span><x-en>videos</x-en><x-ja>動画</x-ja></span></div>
+ <div class="sc stat" data-a="4.0" data-b="4.82"><b>0</b><span><x-en>designs</x-en><x-ja>デザイン</x-ja></span><small><x-en>graphics · slides · branding · print</x-en><x-ja>グラフィック · スライド · ブランディング · 印刷物</x-ja></small></div>
+ <div class="sc stat" data-a="5.26" data-b="5.94"><b>0</b><span><x-en>happy clients</x-en><x-ja>ハッピーなクライアント</x-ja></span></div>
+ <div class="sc fin" data-a="6.5" data-b="99"><p class="l1"><x-en>300+ projects. 70+ videos. 75+ designs. 45+ happy clients.</x-en><x-ja>300+のプロジェクト。70+の動画。75+のデザイン。45+のクライアント。</x-ja></p><p class="l2"><x-en>One wild year, made possible by you. Thank you, and here’s to an even wilder 2027.</x-en><x-ja>みなさんのおかげで、<wbr>ワイルドな一年になりました。<wbr>ありがとうございます。<wbr>2027年は、<wbr>さらにワイルドな年にしましょう。</x-ja></p><h2 class="l3"><x-en>Happy New Year from Wild Tame</x-en><x-ja>Wild Tameより、<wbr>あけましておめでとうございます</x-ja></h2><button type="button" class="again"><x-en>Back to the start</x-en><x-ja>最初に戻る</x-ja></button></div>
+ <nav class="rail" aria-label="Journey: previous and next chapter"><button type="button" class="nv up" aria-label="Previous chapter" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5 8 5.5l5 5"/></svg></button><div class="trk"><i class="fill"></i><span class="cap e"><x-en>End</x-en><x-ja>おわり</x-ja></span></div><button type="button" class="nv dn" aria-label="Next chapter"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5 8 10.5l5-5"/></svg></button></nav>
 </div>
+<div class="langpick" id="langpick" role="dialog" aria-modal="true" aria-labelledby="lpT">
+ <div class="lpbox"><div class="kicker">Wild Tame · New Year 2027</div><h2 id="lpT">Choose your language<small>言語を選んでください</small></h2>
+ <div class="lpbtns"><button type="button" data-lang="en">English</button><button type="button" data-lang="ja">日本語</button></div></div>
+</div>
+<button type="button" class="langt" id="langt"><span data-lang="en">EN</span><span data-lang="ja">日本語</span></button>
 <button type="button" class="stage" id="stage" hidden>Backstage</button>
 <div class="bsDlg" id="bsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bsLbl"><form id="bsForm" autocomplete="off"><label id="bsLbl" for="bsPw">Backstage password</label><input id="bsPw" type="password" inputmode="numeric" autocomplete="off"><div class="err" id="bsErr" aria-live="polite"></div><div class="row"><button type="button" id="bsCancel">Cancel</button><button type="submit">Open</button></div></form></div>
 <script type="module">
@@ -207,6 +241,13 @@ const {Vector3:V3,Color,Group,Mesh}=THREE;
 THREE.ColorManagement.enabled=false;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
+
+/* ---------- language: English / Japanese (picked on the opening screen, switchable any time) ---------- */
+const JA_PIECE={"Sheep":"ヒツジ","Lamb":"子ヒツジ","Cat":"ネコ","Ginger cat":"茶トラのネコ","Grey cat":"グレーのネコ","Horse":"ウマ","Penguin":"ペンギン","Penguin chick":"ペンギンのヒナ","Zebra":"シマウマ","Zebra foal":"シマウマの子","Tiger":"トラ","Giraffe":"キリン","Giraffe calf":"キリンの子","Elephant":"ゾウ","Rabbit":"ウサギ","Alphard (white)":"アルファード（ホワイト）","A·ARCH BLDG":"A·ARCHビル","Softbox light":"ソフトボックス","Fresnel lamp":"フレネルライト","C-stand + flag":"Cスタンド＋フラッグ","Reflector":"レフ板","Boom mic":"ブームマイク","Cinema camera":"シネマカメラ","Video monitor":"ビデオモニター","Apple boxes":"アップルボックス","Clapperboard":"カチンコ","Cable loop":"ケーブル","Sandbag":"砂袋","Director's chair":"ディレクターチェア"};
+let LANG='en';const langHooks=[];
+const L=(en,ja)=>LANG==='ja'?ja:en;
+const pn=s=>LANG==='ja'&&JA_PIECE[s]||s;/* hover names: animals, the car and the gear are translated; people keep their own names */
+function setLang(l,save){LANG=l==='ja'?'ja':'en';const d=document.documentElement;d.lang=LANG;d.dataset.lang=LANG;if(save)try{sessionStorage.setItem('wt-lang',LANG)}catch(e){}for(const f of langHooks)f()}
 
 /* palette: A·ARCH reference sheets + Wild Tame brand guide */
 const PAL={paper:'#FAF9F5',ink:'#332D2D',
@@ -770,7 +811,7 @@ Promise.all([pplP,aniP]).then(()=>{const p=team.find(q=>q.id==='12'),z0=ANI&&ANI
  const M=new THREE.Matrix4().compose(new V3(ua.pos.x*0.8,ua.pos.y+0.035*p.H-bb.min.y*k,0),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,FACE,0)),new V3(k,k,k));
  const holder=new Group();holder.matrixAutoUpdate=false;holder.matrix.multiplyMatrices(ch.mA.clone().invert(),M);holder.add(z);ch.b.add(holder);
  const clip=ANI.clips.find(a=>a.name==='Zebra|idle');if(clip){const mx=new THREE.AnimationMixer(z);mx.clipAction(clip).play();mixers.push(mx)}}).catch(e=>console.warn('zebra',e));
-Promise.allSettled([carP,pplP,aniP]).then(rs=>{$('#load').classList.add('gone');const bad=rs.filter(r=>r.status==='rejected');if(bad.length){const n=$('#note');n.style.display='block';n.textContent='Some models could not load: '+bad.map(b=>b.reason.message).join(', ')}frameAll(true)});
+Promise.allSettled([carP,pplP,aniP]).then(rs=>{$('#load').classList.add('gone');const bad=rs.filter(r=>r.status==='rejected');if(bad.length){const n=$('#note');n.style.display='block';n.textContent=L('Some models could not load: ','読み込めなかったモデルがあります：')+bad.map(b=>b.reason.message).join(', ')}frameAll(true)});
 
 /* ---------- modify people: height, build and head size per person, saved as the page's default (the owner edits; everyone sees the saved line-up) ---------- */
 const mod={open:false,sel:null,colP:null,cols:[],canSave:false,readOk:false,ref:null,doc:null,msg:'',saving:false,local:/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)};
@@ -888,7 +929,7 @@ function pick(){ptr.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);ray.setFromCame
  const h=hits.find(h=>h.object.userData.piece&&shown(h.object));
  const per=h&&h.object.userData.person;if(per&&per.wave<0)per.wave=0;
  if(clickNow&&mod.open&&per)selectP(per);clickNow=false;
- if(h){tip.textContent=h.object.userData.piece+(mod.open&&per?' · '+per.cur.h.toFixed(1)+' cm':'');tip.style.left=px+'px';tip.style.top=py+'px';tip.style.opacity=1;cv.style.cursor='pointer'}else{tip.style.opacity=0;cv.style.cursor=''}}
+ if(h){tip.textContent=pn(h.object.userData.piece)+(mod.open&&per?' · '+per.cur.h.toFixed(1)+' cm':'');tip.style.left=px+'px';tip.style.top=py+'px';tip.style.opacity=1;cv.style.cursor='pointer'}else{tip.style.opacity=0;cv.style.cursor=''}}
 
 /* ---------- render targets + post ---------- */
 const rtC=new THREE.WebGLRenderTarget(1,1,{samples:4});const dTex=new THREE.DepthTexture(1,1);
@@ -1639,6 +1680,7 @@ function tod(u){let i=0;while(i<TODK.length-2&&u>TODK[i+1][0])i++;const a=TP[TOD
 const SC=[...document.querySelectorAll('#story .sc')].map(el=>({el,a:+el.dataset.a,b:+el.dataset.b,num:el.querySelector('b'),o:-1,shown:0,txt:''}));
 const FIN=[...document.querySelectorAll('#story .fin > *')];
 const CHS=[[0,'Start'],[1.72,'Arrival'],[2.72,'300+ projects'],[3.82,'70+ videos'],[4.66,'75+ designs'],[5.8,'45+ happy clients'],[6.98,'Happy New Year']];
+const CHJ=['スタート','到着','300+ プロジェクト','70+ 動画','75+ デザイン','45+ ハッピーなクライアント','あけましておめでとう'];
 // the journey rail: a line from Start to the end that fills as you scroll, a stop for each chapter, and arrows to the previous and next chapter
 const railEl=$('#story .rail'),trk=railEl.querySelector('.trk'),fillEl=trk.querySelector('.fill'),upB=railEl.querySelector('.up'),dnB=railEl.querySelector('.dn');
 const STOPS=CHS.map(([u,nm],i)=>{const b=document.createElement('button');b.type='button';b.className='st';b.setAttribute('aria-label',nm);b.innerHTML=i?`<span>${nm}</span>`:'';b.onclick=()=>navU(u);trk.insertBefore(b,trk.querySelector('.cap'));
@@ -1677,7 +1719,7 @@ for(const ev of ['wheel','touchstart'])addEventListener(ev,navStop,{passive:true
 addEventListener('keydown',e=>{if(!/^Arrow(Left|Right|Up|Down)$/.test(e.key))navStop()},{passive:true});// the arrow keys handle themselves below
 const chStep=dir=>{const cur=scrollY/scrollMax;let t=null;if(dir>0)t=STOPS.find(s=>s.p>cur+0.008);else for(const s of STOPS)if(s.p<cur-0.008)t=s;if(t)navU(t.u)};
 upB.onclick=()=>chStep(-1);dnB.onclick=()=>chStep(1);
-addEventListener('keydown',e=>{if(!STORY||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();if(!e.repeat)navStep(d)});
+addEventListener('keydown',e=>{if(!STORY||document.documentElement.classList.contains('pick')||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;e.preventDefault();if(!e.repeat)navStep(d)});
 $('#story .again').onclick=()=>goU(0);
 function storyUI(u,dt){
  for(const c of SC){const o=ss(c.a,c.a+0.05,u)*(1-ss(c.b-0.05,c.b,u));if(Math.abs(o-c.o)>0.002){c.o=o;c.el.style.opacity=o.toFixed(3);c.el.classList.toggle('on',o>0.01);c.el.style.setProperty('--y',((1-o)*14).toFixed(1)+'px')}}
@@ -1690,12 +1732,12 @@ function storyUI(u,dt){
  fillEl.style.height=(cur*100).toFixed(2)+'%';if(upB.disabled!==dis0)upB.disabled=dis0;if(dnB.disabled!==dis1){dnB.disabled=dis1;dnB.title=''}
  // a few seconds without scrolling: the down arrow bobs to say there is more
  dnB.classList.toggle('nudge',!dis1&&!navOn&&performance.now()-lastMove>3000);
- const nx=STOPS.find(s=>s.p>cur+0.008),pv=[...STOPS].reverse().find(s=>s.p<cur-0.008);dnB.title=nx?'Next: '+nx.nm:'';upB.title=pv?'Back to: '+pv.nm:''}
+ const nx=STOPS.find(s=>s.p>cur+0.008),pv=[...STOPS].reverse().find(s=>s.p<cur-0.008);dnB.title=nx?L('Next: ','次へ：')+nx.nm:'';upB.title=pv?L('Back to: ','戻る：')+pv.nm:''}
 
 /* ---------- each frame in story mode ---------- */
 // a little chat in the arrival crowd: speech bubbles that follow their speaker's head (scroll-driven, like the cards)
-const SAY=[{id:'04',who:'Jeremy',txt:'There’s no way that car fits all of us.',a:1.77,b:1.95},{id:'01',who:'Joseph',txt:'Come on, if all the gear from the gear room can fit in there, all 33 of us can.',a:1.89,b:2.07}],_sv=new V3();
-for(const s of SAY){const el=document.createElement('div');el.className='say';const b=document.createElement('b'),t=document.createElement('span');b.textContent=s.who;t.textContent=s.txt;el.append(b,t);$('#story').append(el);s.el=el;s.on=false}
+const SAY=[{id:'04',who:'Jeremy',txt:'There’s no way that car fits all of us.',ja:'いやいや、\u200bあの車に全員は\u200b乗れないでしょ。',a:1.77,b:1.95},{id:'01',who:'Joseph',txt:'Come on, if all the gear from the gear room can fit in there, all 33 of us can.',ja:'大丈夫だって。\u200b機材室の機材が\u200b全部入るなら、\u200b僕ら33人も入るよ。',a:1.89,b:2.07}],_sv=new V3();
+for(const s of SAY){const el=document.createElement('div');el.className='say';const b=document.createElement('b'),t=document.createElement('span');b.textContent=s.who;t.textContent=s.txt;el.append(b,t);$('#story').append(el);s.el=el;s.t=t;s.on=false}
 function updSay(u){const vw=innerWidth,vh=innerHeight;let prev=null;cam.updateMatrixWorld();
  for(const s of SAY){const el=s.el,o=ss(s.a,s.a+0.03,u)*(1-ss(s.b-0.03,s.b,u)),p=s.p||(s.p=team.find(q=>q.id===s.id));
   if(o<0.01||!p||!p.w.visible){if(s.on){s.on=false;el.style.visibility='hidden';el.style.opacity='0'}continue}
@@ -1726,8 +1768,11 @@ addEventListener('scroll',()=>{const y=scrollY,now=performance.now();lastMove=no
  if(L){if(now<L.min||(now-L.ev<260&&now<L.max)){L.ev=now;if(Math.abs(y-L.y)>1)scrollTo(0,L.y);holdLast=L.y;return}holdLock=null}
  for(const [h] of HOLDS){const c=Math.round(pOfU(h)/P_END*scrollMax);if((holdLast<c-1&&y>c+1)||(holdLast>c+1&&y<c-1)){holdLock={y:c,min:now+HL[0],max:now+HL[1],ev:now};scrollTo(0,c);holdLast=c;return}}
  holdLast=y},{passive:true});
+function modeText(){const st=STORY;stageBtn.textContent=st?L('Backstage','バックステージ'):L('Back to the story','ストーリーに戻る');
+ cv.setAttribute('aria-label',st?L('Wild Tame New Year 2027: scroll to follow the team, the animals and the Alphard on a journey through a valley to the A·ARCH building','Wild Tame New Year 2027：スクロールして、チームと動物たちとアルファードが谷を抜けてA·ARCHビルへ向かう旅を追いかけます'):'3D reference sheet: the A·ARCH building on its nature tile, a white Alphard, 34 people, animals and film gear laid out on paper');
+ $('#load').textContent=st?L('Setting up the valley…','谷を準備しています…'):'Laying out the parts…'}
 function setMode(st){STORY=st;document.documentElement.classList.toggle('story',st);root.visible=!st;storyRoot.visible=st;ctl.enabled=!st;fly=null;tip.style.opacity=0;cv.style.touchAction=st?'pan-y':'none';
- stageBtn.textContent=st?'Backstage':'Back to the story';cv.setAttribute('aria-label',st?'Wild Tame New Year 2027: scroll to follow the team, the animals and the Alphard on a journey through a valley to the A·ARCH building':'3D reference sheet: the A·ARCH building on its nature tile, a white Alphard, 34 people, animals and film gear laid out on paper');$('#load').textContent=st?'Setting up the valley…':'Laying out the parts…';
+ modeText();
  if(st){if(mod.open)openMod(false);for(const p of team){storyRoot.add(p.w);p.snap=true}if(ACTR)for(const a of ACTR.all)a.snap=true;measure()}
  else{for(const p of team){groups.people.add(p.w);p.w.visible=true;p.w.position.y=0;p.w.rotation.set(0,0,0);p.inner.position.y=0;p.wk=0}layoutTeam();
   TINT.set(1,1,1);post.uniforms.uHazeK.value=0;glass(0);cam.fov=30;cam.updateProjectionMatrix();frameAll(true)}}
@@ -1740,8 +1785,8 @@ function bsClose(){bsDlg.hidden=true;stageBtn.focus()}
 $('#bsCancel').onclick=bsClose;bsDlg.addEventListener('keydown',e=>{if(e.key==='Escape')bsClose()});bsDlg.addEventListener('click',e=>{if(e.target===bsDlg)bsClose()});
 $('#bsForm').onsubmit=async e=>{e.preventDefault();let h='';
  try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bsPw.value.trim()));h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
- catch(err){bsErr.textContent='This browser can’t check the password here.';return}
- if(h!==BS_HASH){bsErr.textContent='Wrong password, try again.';bsPw.select();return}
+ catch(err){bsErr.textContent=L('This browser can’t check the password here.','このブラウザではパスワードを確認できません。');return}
+ if(h!==BS_HASH){bsErr.textContent=L('Wrong password, try again.','パスワードが違います。もう一度お試しください。');bsPw.select();return}
  bsOk=true;try{sessionStorage.setItem('wt-bs',BS_HASH)}catch(err){}bsDlg.hidden=true;if(mod.gh){mod.canSave=true;mBtn.hidden=false;renderMod()}setMode(false)};
 stageBtn.onclick=()=>{if(!STORY||mod.canSave||bsOk)setMode(!STORY);else bsOpen()};
 addEventListener('resize',measure);
@@ -1753,6 +1798,22 @@ Promise.allSettled([carP,pplP,aniP,horseP,rabP]).then(rs=>{const hg=rs[3].status
 Promise.all([pplP,storeP]).then(()=>{stageBtn.hidden=false;if(/[?&]backstage/.test(location.search)){if(mod.canSave||bsOk)setMode(false);else bsOpen()}}).catch(()=>{});
 setMode(true);
 {const q=/[?&]u=([\d.]+)/.exec(location.search);if(q){const u=Math.min(U_END,parseFloat(q[1]));requestAnimationFrame(()=>{measure();goU(u);uS=u})}}
+
+/* language wiring: hooks that rewrite the script-made text, the opening picker and the toggle */
+const langt=$('#langt'),lpEl=$('#langpick');
+langHooks.push(()=>{modeText();
+ $('#bsLbl').textContent=L('Backstage password','バックステージのパスワード');$('#bsCancel').textContent=L('Cancel','キャンセル');$('#bsForm button[type=submit]').textContent=L('Open','開く');
+ railEl.setAttribute('aria-label',L('Journey: previous and next chapter','チャプターの前へ・次へ'));upB.setAttribute('aria-label',L('Previous chapter','前のチャプター'));dnB.setAttribute('aria-label',L('Next chapter','次のチャプター'));
+ STOPS.forEach((s,i)=>{s.nm=L(CHS[i][1],CHJ[i]);s.b.setAttribute('aria-label',s.nm);const sp=s.b.querySelector('span');if(sp)sp.textContent=s.nm});
+ for(const s of SAY)s.t.textContent=L(s.txt,s.ja);
+ langt.setAttribute('aria-label',L('Language: English. Switch to Japanese','言語：日本語。英語に切り替え'));langt.title=L('日本語','English')});
+langt.onclick=()=>setLang(LANG==='ja'?'en':'ja',true);
+for(const b of lpEl.querySelectorAll('[data-lang]'))b.onclick=()=>{setLang(b.dataset.lang,true);document.documentElement.classList.remove('pick');cv.focus({preventScroll:true})};
+lpEl.addEventListener('keydown',e=>{const bs=[...lpEl.querySelectorAll('[data-lang]')],i=bs.indexOf(document.activeElement);if(/^Arrow(Left|Up)$/.test(e.key)){e.preventDefault();bs[(i<=0?bs.length:i)-1].focus()}else if(/^Arrow(Right|Down)$/.test(e.key)){e.preventDefault();bs[(i+1)%bs.length].focus()}});
+{const q=/[?&]lang=(en|ja)/.exec(location.search);let sv=null;try{sv=sessionStorage.getItem('wt-lang')}catch(e){}
+ const pre=q?q[1]:sv==='en'||sv==='ja'?sv:null,guess=/^ja/i.test(navigator.language||'')?'ja':'en';
+ setLang(pre||guess);
+ if(pre)document.documentElement.classList.remove('pick');else setTimeout(()=>lpEl.querySelector('[data-lang='+guess+']').focus({preventScroll:true}),60)}
 
 const tmpV=new V3();let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
