@@ -206,6 +206,11 @@ html.pick #load,html.pick #stage{visibility:hidden}
 .langt span{padding:4px 10px;border-radius:999px;line-height:1.2}
 html[data-lang=en] .langt [data-lang=en],html[data-lang=ja] .langt [data-lang=ja]{background:var(--ink);color:#fff}
 html:not(.story) .langt,html.pick .langt{display:none}
+.sndt{z-index:3;position:fixed;right:calc(max(18px,env(safe-area-inset-right)) + 100px);bottom:max(14px,env(safe-area-inset-bottom));box-sizing:border-box;width:31px;height:31px;display:flex;align-items:center;justify-content:center;padding:0;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;cursor:pointer}
+.sndt svg{width:15px;height:15px;display:block}
+.sndt[aria-pressed=false]{opacity:.6}
+html:not(.story) .sndt,html.pick .sndt{display:none}
+.sndt:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.lpbtns button{transition:none}}
 
 /* the "how to move" hint: shown at the start and whenever you stop for a few seconds */
@@ -1015,7 +1020,7 @@ function pick(){ptr.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);ray.setFromCame
  const per=h&&h.object.userData.person;if(per&&per.wave<0)per.wave=0;
  if(clickNow&&mod.open&&per)selectP(per);
  if(STORY&&clickNow){clickNow=false;if(h)pinTag(h.object);else unpinTag();return}
- clickNow=false;if(TAG)return;
+ clickNow=false;if(TAG)return;if(STORY)SND.hover(h?h.object.userData.piece:null);
  if(h){tip.textContent=pn(h.object.userData.piece)+(mod.open&&per?' · '+per.cur.h.toFixed(1)+' cm':'');tip.style.left=px+'px';tip.style.top=py+'px';tip.style.opacity=1;cv.style.cursor='pointer'}else{tip.style.opacity=0;cv.style.cursor=''}}
 // the hit box of a story piece (people, animals and the rabbit have an invisible box that follows them)
 function proxyOf(g){if(g.userData._px===undefined){let f=null;g.traverse(m=>{if(!f&&m.isMesh&&!m.visible&&m.userData.piece)f=m});g.userData._px=f}return g.userData._px}
@@ -1023,7 +1028,7 @@ function nearPick(x,y,R){let best=null,bd=R;
  for(const g of storyPick){const q=proxyOf(g);if(!q||!g.visible)continue;let ok=true;for(let o=g.parent;o;o=o.parent)if(!o.visible){ok=false;break}if(!ok)continue;
   _pb.setFromObject(q);_pb.getCenter(_pv).project(cam);if(_pv.z>1)continue;const d=Math.hypot((_pv.x*.5+.5)*innerWidth-x,(-_pv.y*.5+.5)*innerHeight-y);if(d<bd){bd=d;best=q}}
  return best}
-function pinTag(o){let g=o;while(g&&!storyPick.includes(g))g=g.parent;TAG={q:(g&&proxyOf(g))||o,t:0};tip.textContent=pn(o.userData.piece);tip.classList.add('anch');pring.classList.add('on');cv.style.cursor='';placeTag()}
+function pinTag(o){SND.hover(o.userData.piece,true);let g=o;while(g&&!storyPick.includes(g))g=g.parent;TAG={q:(g&&proxyOf(g))||o,t:0};tip.textContent=pn(o.userData.piece);tip.classList.add('anch');pring.classList.add('on');cv.style.cursor='';placeTag()}
 function unpinTag(){if(!TAG)return;TAG=null;tip.classList.remove('anch');pring.classList.remove('on');pring.style.opacity='';tip.style.opacity=0}
 function placeTag(){_pb.setFromObject(TAG.q);_pb.getCenter(_pv);const cx=_pv.x,cz=_pv.z,y0=_pb.min.y,y1=_pb.max.y;
  _pv.set(cx,y1,cz).project(cam);const z=_pv.z,tx=(_pv.x*.5+.5)*innerWidth,ty=(-_pv.y*.5+.5)*innerHeight;_pv.set(cx,y0,cz).project(cam);const by=(-_pv.y*.5+.5)*innerHeight;
@@ -1872,7 +1877,7 @@ function storyFrame(dt,t){
  if(REC)REC.visible=u>3.3&&u<3.95&&(t%1)<0.6;
  for(const c of clouds.children){c.position.x+=c.userData.dx*dt;if(c.position.x>230)c.position.x-=460}
  for(const m of smixers)m.update(RM?0:dt);
- storyCam(dt,u);sky.position.copy(cam.position);stars.position.copy(cam.position);storyUI(u,dt)}
+ storyCam(dt,u);sky.position.copy(cam.position);stars.position.copy(cam.position);storyUI(u,dt);SND.story(u,dt)}
 
 /* ---------- story ↔ backstage ---------- */
 const stageBtn=$('#stage');
@@ -1936,6 +1941,123 @@ lpEl.addEventListener('keydown',e=>{const bs=[...lpEl.querySelectorAll('[data-la
  setLang(pre||guess);
  if(pre)document.documentElement.classList.remove('pick');else setTimeout(()=>lpEl.querySelector('[data-lang='+guess+']').focus({preventScroll:true}),60)}
 
+/* ---------- sound: a sparkly major-key chiptune that follows the story, and little blips for what you touch.
+   All of it is made in the browser with Web Audio: no audio files, nothing extra to load. Nothing plays before the first click, tap or key
+   (browsers only allow sound after one; picking the language is that click). The speaker button beside EN / 日本語 turns it off, and the page remembers. ---------- */
+const SND=(()=>{
+ const AC=window.AudioContext||window.webkitAudioContext,BPM=138,SD=60/BPM/4;// SD: one sixteenth
+ let ctx=null,on=true,master=null,music=null,sfx=null,lay={},echoIn=null,noiseBuf=null,PW={},wh=null,whF=null;
+ try{on=localStorage.getItem('wt-sound')!=='0'}catch(e){}
+ const mtof=m=>440*Math.pow(2,(m-69)/12),PENTA=[0,2,4,7,9];
+ // one chord a bar, over the key's root: I V vi IV I V IV V (the first note of each is the bass note)
+ const PROG=[[0,4,7],[7,11,14],[9,12,16],[5,9,12],[0,4,7],[7,11,14],[5,9,12],[7,11,14]];
+ // the tune, bar by bar: [sixteenth in the bar, semitones over the root, length in sixteenths]
+ const MEL=[[[0,4,2],[2,7,2],[4,12,4],[8,11,2],[10,12,2],[12,7,4]],[[0,11,4],[4,14,4],[8,11,2],[10,9,2],[12,7,4]],
+  [[0,12,4],[4,9,2],[6,12,2],[8,16,4],[12,14,2],[14,12,2]],[[0,9,6],[6,7,2],[8,5,4],[12,9,4]],
+  [[0,4,2],[2,7,2],[4,12,2],[6,16,2],[8,19,4],[12,16,4]],[[0,14,4],[4,11,2],[6,14,2],[8,19,6],[14,17,2]],
+  [[0,17,2],[2,16,2],[4,14,2],[6,12,2],[8,9,4],[12,12,4]],[[0,14,8],[8,11,2],[10,7,2],[12,11,2],[14,14,2]]];
+ // the key steps up as the story goes on: C, D, E, F, and G for the finale (it changes on the next half of the tune)
+ const KEYS=[0,0,2,2,4,5,7];
+ let REN=false,key=0,step=0,nextT=0,chap=0,energy=0.2,dirDown=false,fin=false,mOn=-1,tickT=0,hv=null,hvT=0;const cur={lead:-1,arp:-1,bass:-1,drums:-1};
+ const pulse=d=>{if(PW[d])return PW[d];const n=40,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++){re[k]=Math.sin(2*Math.PI*k*d)/(Math.PI*k);im[k]=(1-Math.cos(2*Math.PI*k*d))/(Math.PI*k)}return PW[d]=ctx.createPeriodicWave(re,im)};
+ function note(dest,wave,m,t,len,vol,o={}){const os=ctx.createOscillator(),g=ctx.createGain(),f=mtof(m);
+  if(typeof wave==='string')os.type=wave;else os.setPeriodicWave(wave);
+  if(o.slide){os.frequency.setValueAtTime(f*Math.pow(2,o.slide/12),t);os.frequency.exponentialRampToValueAtTime(f,t+0.05)}else os.frequency.setValueAtTime(f,t);
+  if(o.dec){g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0005,t+len)}
+  else{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.005);g.gain.setValueAtTime(vol,t+Math.max(0.006,len-0.04));g.gain.linearRampToValueAtTime(0,t+len)}
+  if(o.vib&&len>0.2){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=6;lg.gain.value=f*o.vib;l.connect(lg);lg.connect(os.frequency);l.start(t+0.15);l.stop(t+len)}
+  os.connect(g);g.connect(dest);os.start(t);os.stop(t+len+0.03)}
+ function noise(dest,t,dur,vol,type,fq,q=0.8){const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.value=fq;fl.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0005,t+dur);s.connect(fl);fl.connect(g);g.connect(dest);s.start(t,Math.random()*0.5);s.stop(t+dur+0.03)}
+ function kick(t,vol){const os=ctx.createOscillator(),g=ctx.createGain();os.type='triangle';os.frequency.setValueAtTime(190,t);os.frequency.exponentialRampToValueAtTime(42,t+0.09);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.13);os.connect(g);g.connect(lay.drums);os.start(t);os.stop(t+0.15)}
+ function build(){// the mixer: four music layers and the effects, through a soft top cut and a gentle limiter
+  master=ctx.createGain();master.gain.value=0;const lp=ctx.createBiquadFilter(),comp=ctx.createDynamicsCompressor();lp.type='lowpass';lp.frequency.value=7500;comp.threshold.value=-16;comp.ratio.value=4;
+  master.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
+  music=ctx.createGain();music.gain.value=0;music.connect(master);sfx=ctx.createGain();sfx.gain.value=1;sfx.connect(master);
+  lay={};for(const k of ['lead','arp','bass','drums']){lay[k]=ctx.createGain();lay[k].gain.value=0;lay[k].connect(music)}
+  // the sparkle: a dotted-eighth echo under the arpeggio, the tune and the blips (it sits in the music, so Backstage silences it too)
+  echoIn=ctx.createGain();const dl=ctx.createDelay(1),fb=ctx.createGain(),hp=ctx.createBiquadFilter(),wet=ctx.createGain();dl.delayTime.value=SD*3;fb.gain.value=0.3;hp.type='highpass';hp.frequency.value=800;wet.gain.value=0.32;
+  echoIn.connect(dl);dl.connect(hp);hp.connect(fb);fb.connect(dl);hp.connect(wet);wet.connect(music);
+  const ls=ctx.createGain(),xs=ctx.createGain();ls.gain.value=0.45;xs.gain.value=0.6;lay.lead.connect(ls);ls.connect(echoIn);lay.arp.connect(echoIn);sfx.connect(xs);xs.connect(echoIn);
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1}
+ function init(){if(ctx||!AC)return;try{ctx=new AC()}catch(e){ctx=null;return}build();
+  // the drag whoosh: a band of soft noise, as loud as the view turns fast
+  const s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;whF=ctx.createBiquadFilter();whF.type='bandpass';whF.frequency.value=500;whF.Q.value=0.7;wh=ctx.createGain();wh.gain.value=0;s.connect(whF);whF.connect(wh);wh.connect(sfx);s.start();
+  master.gain.value=on?0.6:0;nextT=ctx.currentTime+0.06;setInterval(sched,25);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)ctx.suspend();else if(on)ctx.resume()})}
+ const ok=()=>!REN&&!!ctx&&on&&ctx.state==='running';
+ function sched(){if(!ok())return;const now=ctx.currentTime;if(nextT<now-0.1)nextT=now+0.04;// after a pause, pick the beat up again
+  const want=STORY?1:0;if(want!==mOn){mOn=want;music.gain.setTargetAtTime(want,now,0.3)}// Backstage is quiet
+  while(nextT<now+0.12){playStep(nextT);nextT+=SD}}
+ function playStep(t){const s=step%16,b=Math.floor(step/16)%8;if(s===0&&b%4===0)key=KEYS[chap];const c=PROG[b],k=key;
+  if(s%2===0)note(lay.bass,'triangle',36+k+c[0]+(s%4===2?12:0),t,SD*1.7,0.3);// the bass hops octaves in eighths
+  // the arpeggio climbs while the story goes on and falls while you scroll back
+  const T=[c[0],c[1],c[2],c[0]+12,c[1]+12,c[2]+12],ar=dirDown?[5,4,3,2,1,0,1,2]:[0,1,2,3,4,5,4,3];
+  note(lay.arp,pulse(0.125),72+k+T[ar[s%8]],t,SD*0.95,0.06,{dec:1});
+  if(Math.random()<0.09)note(lay.arp,'triangle',96+k+PENTA[Math.random()*5|0],t,0.25,0.05,{dec:1});// a twinkle, now and then
+  for(const [ms,m,l] of MEL[b])if(ms===s){note(lay.lead,pulse(0.25),72+k+m,t,SD*l*0.92,0.12,{vib:0.006});if(fin)note(lay.lead,pulse(0.125),84+k+m,t,SD*l*0.9,0.05)}
+  if(s===0||s===8||(s===11&&b%2===1))kick(t,0.5);
+  if(s===4||s===12)noise(lay.drums,t,0.12,0.2,'bandpass',1800,0.7);
+  if(s%2===0)noise(lay.drums,t,0.04,s%4===2?0.08:0.045,'highpass',7000);
+  step++}
+ // how loud each layer is: the twinkle and the bass are always there, the drums and the tune come in as you scroll and as the story goes on
+ function targets(d,E,f){if(f)E=Math.max(E,0.85);return {arp:0.5+0.5*E,bass:0.35+0.65*E,drums:d>=1?E:0.4*E,lead:d>=2?0.25+0.75*E:d===1?0.8*E:0}}
+ // the effects (t is the audio time to play at)
+ const T0=()=>ctx.currentTime+0.01;
+ function blip(t=T0()){note(sfx,pulse(0.125),88,t,0.06,0.06,{dec:1})}
+ function bloop(t=T0()){const os=ctx.createOscillator(),g=ctx.createGain();os.type='triangle';os.frequency.setValueAtTime(330,t);os.frequency.exponentialRampToValueAtTime(990,t+0.12);g.gain.setValueAtTime(0.14,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.2);os.connect(g);g.connect(sfx);os.start(t);os.stop(t+0.22)}
+ function tick(fr,t=T0()){if(t-tickT<0.04)return;tickT=t;note(sfx,pulse(0.5),84+key+Math.round(Math.max(0,Math.min(1,fr||0))*12),t,0.035,0.035,{dec:1})}
+ function levelUp(t=T0()){[0,4,7,12,16,19,24].forEach((x,i)=>note(sfx,pulse(0.125),72+key+x,t+i*0.045,0.16,0.07,{dec:1}));note(sfx,'triangle',96+key,t+0.32,0.5,0.06,{dec:1})}
+ function fanfare(t=T0()){const k=72+key;for(const [a,b,dt,l] of [[7,4,0,0.09],[7,4,0.11,0.09],[7,4,0.22,0.09],[12,16,0.33,0.7]]){note(sfx,pulse(0.25),k+a,t+dt,l,0.11,{vib:0.008});note(sfx,pulse(0.125),k+b,t+dt,l,0.06)}
+  note(sfx,'triangle',48+key,t+0.33,0.7,0.25);levelUp(t+0.95)}
+ function pluck(name,t=T0()){let h=7;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))>>>0;note(sfx,pulse(0.25),79+key+PENTA[h%5]+((h>>4)%2)*12,t,0.22,0.08,{dec:1,slide:-3})}// each figure always gets its own note
+ function talk(s,t=T0()){const n=Math.min(16,Math.ceil(s.txt.length/5)),b=s.id==='04'?64:71;for(let i=0;i<n;i++)note(sfx,pulse(0.5),b+key+PENTA[Math.random()*5|0],t+i*0.07,0.05,0.045,{dec:1})}// speech-bubble chatter
+ // each story frame: the chapter, the energy (up while you scroll, down when you stop), and what just happened on screen
+ const SEEN={c:[],t:[],say:[],fin:false,yaw:0,uT:0};
+ function story(u,dt){let d=0;for(let i=0;i<CHB.length;i++)if(u>=CHB[i])d=i;chap=d;
+  const du=uT-SEEN.uT;SEEN.uT=uT;if(Math.abs(du)>1e-4)dirDown=du<0;
+  const pn_=performance.now(),rdt=Math.min(1,(pn_-(SEEN.n||pn_))/1000),eT=navOn||pn_-lastMove<900?1:0.15;SEEN.n=pn_;energy+=(eT-energy)*(1-Math.exp(-rdt/(eT>energy?0.25:1.6)));fin=finOn;// real time, not the capped frame step
+  const go=ok(),now=go?ctx.currentTime:0;
+  if(go){const tg=targets(d,energy,fin);for(const k in tg)if(Math.abs(tg[k]-cur[k])>0.01){cur[k]=tg[k];lay[k].gain.setTargetAtTime(tg[k],now,0.25)}}
+  // the milestone cards: a bloop as one comes up, ticks while it counts, a sparkle when it lands
+  for(let i=2;i<=5&&i<SC.length;i++){const c=SC[i],up=c.o>0.01;if(up&&!SEEN.c[i]&&go)bloop();SEEN.c[i]=up;
+   if(c.txt!==SEEN.t[i]){if(go&&c.o>0.3&&SEEN.t[i]!==undefined){if(c.txt.endsWith('+'))levelUp();else tick(parseInt(c.txt,10)/[0,0,300,70,75,45][i])}SEEN.t[i]=c.txt}}
+  if(fin&&!SEEN.fin&&go)fanfare();SEEN.fin=fin;
+  SAY.forEach((s,i)=>{if(s.on&&!SEEN.say[i]&&go&&performance.now()-(s.tt||0)>3000){s.tt=performance.now();talk(s)}SEEN.say[i]=s.on});
+  if(go&&wh){const sp=look.drag&&look.go?Math.abs(look.yaw-SEEN.yaw)/Math.max(dt,1e-3):0;wh.gain.setTargetAtTime(Math.min(1,sp/2.5)*0.16,now,0.06);whF.frequency.setTargetAtTime(350+Math.min(sp,4)*400,now,0.08)}SEEN.yaw=look.yaw}
+ function hover(p,force){if(p===hv&&!force)return;hv=p;if(!p||!ok())return;const n=performance.now();if(n-hvT<70&&!force)return;hvT=n;pluck(p)}
+ // the first click, tap or key wakes the sound up; a button press blips
+ function unlock(){if(!on)return;init();if(ctx&&ctx.state==='suspended'&&!document.hidden)ctx.resume()}
+ for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,unlock,{capture:true,passive:true});
+ // the speaker button, just left of the language switch
+ const btn=document.createElement('button'),lt=$('#langt');btn.type='button';btn.className='sndt';btn.id='sndt';lt.before(btn);
+ addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b!==btn&&ok())blip()},true);
+ const SPK='<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>',ICON=o=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}<path d="${o?'M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12':'M16.5 9.5l5 5M21.5 9.5l-5 5'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+ function label(){btn.innerHTML=ICON(on);btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',L('Sound','サウンド'));btn.title=on?L('Turn the sound off','サウンドをオフ'):L('Turn the sound on','サウンドをオン')}
+ btn.onclick=()=>{on=!on;try{localStorage.setItem('wt-sound',on?'1':'0')}catch(e){}
+  if(on){init();if(ctx){ctx.resume().then(()=>{master.gain.setTargetAtTime(0.6,ctx.currentTime,0.05);levelUp()})}}
+  else if(ctx){master.gain.setTargetAtTime(0,ctx.currentTime,0.05);setTimeout(()=>{if(!on)ctx.suspend()},300)}
+  label()};
+ function pos(){const r=lt.getBoundingClientRect();if(!r.width)return;btn.style.right=(document.documentElement.clientWidth-r.left+8).toFixed(0)+'px';btn.style.width=btn.style.height=r.height.toFixed(0)+'px'}
+ if(window.ResizeObserver)new ResizeObserver(pos).observe(lt);addEventListener('resize',pos);langHooks.push(()=>{label();pos()});label();pos();
+ // a preview of the music outside the page (debug only): plan = [[seconds, chapter, energy, finale]], fx = [[seconds, effect name, ...arguments]]
+ async function render(sec,plan,fx=[]){const keep={ctx,master,music,sfx,lay,echoIn,noiseBuf,PW,key,step,chap,fin,tickT},SR=32000;REN=true;
+  ctx=new OfflineAudioContext(1,Math.ceil(sec*SR),SR);PW={};build();master.gain.value=0.6;music.gain.value=1;step=0;key=0;tickT=0;fin=false;
+  const FX={blip,bloop,tick,levelUp,fanfare,pluck,talk};let pi=0,fi=0;
+  for(let t=0.02;t<sec-0.4;t+=SD){
+   while(pi<plan.length&&plan[pi][0]<=t){const [,c,e,f]=plan[pi++];chap=c;fin=!!f;const tg=targets(c,e,fin);for(const k in tg)lay[k].gain.setTargetAtTime(tg[k],t,0.25)}
+   while(fi<fx.length&&fx[fi][0]<=t){const [at,fn,...a]=fx[fi++];FX[fn](...a,at)}
+   playStep(t)}
+  const buf=await ctx.startRendering();({ctx,master,music,sfx,lay,echoIn,noiseBuf,PW,key,step,chap,fin,tickT}=keep);REN=false;
+  const d=buf.getChannelData(0),n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  let pk=0,ss=0;for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]));pk=Math.max(pk,Math.abs(x));ss+=x*x;v.setInt16(44+i*2,x*32767,true)}
+  let bin='';const u8=new Uint8Array(ab);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+  return {peak:pk,rms:Math.sqrt(ss/n),wav:btoa(bin)}}
+ return {story,hover,render,get stat(){return {state:ctx&&ctx.state,on,chap,key,energy:+energy.toFixed(2),layers:{...cur},dirDown}}};
+})();
+
 const tmpV=new V3();let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(STORY)storyFrame(dt,now/1000);else{
@@ -1953,7 +2075,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  R.setRenderTarget(null);R.render(pScene,pCam);
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,rot,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get look(){return look},get u(){return uS},set u(v){uS=v},sim(u0,u1,rate,cb){const dt=1/30;let t=0;for(let u=u0;u<=u1+1e-9;u+=rate*dt){t+=dt;actors(dt,t,u,Aof(u));cb&&cb(u)}},SEED,FLG,BLM,BAL,FLY,LOGO,smixers,storyPick};
+if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,rot,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get look(){return look},get u(){return uS},set u(v){uS=v},sim(u0,u1,rate,cb){const dt=1/30;let t=0;for(let u=u0;u<=u1+1e-9;u+=rate*dt){t+=dt;actors(dt,t,u,Aof(u));cb&&cb(u)}},SEED,FLG,BLM,BAL,FLY,LOGO,smixers,storyPick,SND};
 </script>
 </body>
 </html>
