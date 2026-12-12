@@ -867,7 +867,7 @@ function poseTeam(dt){tTeam+=dt;for(const p of team){const B=p.B,t=tTeam+p.ph;
  const br=Math.sin(t*1.7),wk=STORY?(p.wk||0):WALK?1:0,wp=STORY?(p.wph||0):t*6.5,s=Math.sin(wp),c=Math.cos(wp);
  rot(B.hips,['y',wk*s*6]);p.inner.position.y=wk*Math.abs(c)*0.03*p.H;
  rot(B.spine,['x',1.2*br+wk*3]);rot(B.chest,['x',0.8*br],['y',-wk*s*5]);rot(B.neck,['x',-0.6*br]);
- const hd=STORY?(p.hold||0):0,air=STORY?(p.air||0):0,cl=STORY&&!RM?(p.clap||0)*(1-hd)*(1-w)*(1-Math.min(1,air*4)):0;let cm=0,K=null;if(cl>0){const f=p.clp||clapFit(p);cm=0.5+0.5*Math.sin(tTeam*16+p.ph*7);K=f.slice(0,5).map((v,i)=>lerp(f[i+5],v,cm))}// cm: 0 hands apart .. 1 hands together
+ const hd=STORY?(p.hold||0):0,air=STORY?(p.air||0):0,cl=STORY&&!RM?(p.clap||0)*(1-hd)*(1-w)*(1-Math.min(1,air*4)):0;let cm=0,K=null;if(cl>0){const f=p.clp||clapFit(p);cm=0.5+0.5*Math.sin(tTeam*16+p.ph*7);K=f.slice(0,5).map((v,i)=>lerp(f[i+5],v,cm))}p.clW=cl;p.clM=cm;// for the clap sounds (p.cl is the person's crowd spot)// cm: 0 hands apart .. 1 hands together
  rot(B.head,['y',Math.sin(t*0.45)*7*(1-w)],['x',2+Math.sin(t*0.6)*2-w*5-air*14],['z',w*6]);
  for(const [sd,S] of [[1,'L'],[-1,'R']]){const down=-sd*(74-p.drop-2*br),swing=wk*sd*s*26,bend=sd*-(12+wk*12);
   if(S==='R'&&hd>0){rot(B.upperarmR,['z',down*(1-hd)+(-68-p.drop)*hd],['x',swing*(1-hd)]);rot(B.forearmR,['y',bend*(1-hd)],['z',-6*hd]);rot(B.handR)}
@@ -1428,6 +1428,7 @@ const Aof=u=>{if(u<=AK[0][0])return AK[0][1];for(let i=1;i<AK.length;i++)if(u<=A
 // while the crew films it, in a column of light with sparks and ripples; then it hangs over the water, turned to whoever looks,
 // and is still there to the right of the balloons in the clients chapter.
 // The glass is a dispersion shader: the lake, sky and trees seen through it split into a rainbow, read from a cube map taken once in place.
+const ELE_U=3.7;// the logo's last letter is up: the elephant's call
 const LOGO=(()=>{const U0=3.52,WD=9,LG=new THREE.Group(),LR=new THREE.Group(),LC=new THREE.Group();LG.visible=false;LG.add(LR);LR.add(LC);storyRoot.add(LG);
  const env=new THREE.WebGLCubeRenderTarget(256),cc=new THREE.CubeCamera(0.5,600,env);let cap=0,ready=false,s=1,hl=6,cy=5;const pv=[];let lt=0,was=false;
  const gU={env:{value:env.texture},uT:{value:0},uGlow:{value:0.6}};
@@ -1708,6 +1709,9 @@ function actors(dt,t,u,A){const R=ACTR;shdN=0;
  const q=ss(3.3,3.9,u);
  for(const a of R.zoo){const [x0,z0]=shoreAt(a.t0,a.k0),[x1,z1]=shoreAt(a.t1,a.k1);_t.set(lerp(x0,x1,q),0,lerp(z0,z1,q));let face=a.face;
   const kp=ss(6.3,6.4,u);if(kp>0){_t.x=lerp(_t.x,a.pho[0],kp);_t.z=lerp(_t.z,a.pho[1],kp);face=0}
+  // the elephant turns to the glass logo as it rises out of the lake, and when the last letter is up it lifts its front and calls to it ("ばーお〜")
+  if(a.nm==='Elephant'){const L=LOGO.LG.position;if(u>3.5&&u<3.96)face=Math.atan2(L.x-a.sp.x,L.z-a.sp.z);if(a._u!==undefined&&a._u<ELE_U&&u>=ELE_U)a.trT=t;a._u=u;
+   const e=!RM&&a.trT!==undefined?Math.max(0,Math.sin(Math.PI*Math.min(1,(t-a.trT)/1.7))):0;a.inner.rotation.x=-0.17*e;a.inner.position.y=Math.sin(0.17*e)*a.size*0.5}
   const fw=flyAt(a,_t.x,_t.z,a.pho,u,t,_f2);if(fw>=0)stepActor(a,_f2.x,_f2.z,null,dt,1e4);else stepActor(a,_t.x,_t.z,face,dt,3.5);
   const y=fw>=0?_f2.y:groundY(a.sp.x,a.sp.z);a.w.position.set(a.sp.x,y,a.sp.z);a.w.rotation.y=a.hd;aniPose(a);airPose(a,fw);shdA(a,y,a.wid*1.3,a.size*1.05)}
  SHD.count=shdN;SHD.instanceMatrix.needsUpdate=true}
@@ -1949,7 +1953,7 @@ lpEl.addEventListener('keydown',e=>{const bs=[...lpEl.querySelectorAll('[data-la
    https://goodness-flexibility-531180.framer.app/entries/doodle-operator ---------- */
 const SND=(()=>{
  const AC=window.AudioContext||window.webkitAudioContext,mtof=m=>440*Math.pow(2,(m-69)/12),PENTA=[0,2,4,7,9];
- let ctx=null,on=false,master=null,music=null,sfx=null,M=null,wh=null,whF=null;
+ let ctx=null,on=false,master=null,music=null,sfx=null,M=null,wh=null,whF=null,skG=null,sqG=null;
  try{on=localStorage.getItem('wt-sound')==='1'}catch(e){}// muted until someone turns it on (and it remembers that)
  // the music: slow, warm chill-hop made in the browser, no audio files. makeChill builds it into any audio context, live or offline.
  function makeChill(ctx,out){
@@ -1966,7 +1970,7 @@ const SND=(()=>{
   const pulse=d=>{if(PW[d])return PW[d];const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++){re[k]=Math.sin(2*Math.PI*k*d)/(Math.PI*k);im[k]=(1-Math.cos(2*Math.PI*k*d))/(Math.PI*k)}return PW[d]=ctx.createPeriodicWave(re,im)};
   const nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const G=v=>{const g=ctx.createGain();g.gain.value=v;return g},F=(type,f,q)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;return x};
-  const bus=G(0.8),warm=F('lowpass',6500,0.5);bus.connect(warm);warm.connect(out);
+  const bus=G(0.6),warm=F('lowpass',6500,0.5);bus.connect(warm);warm.connect(out);
   const lay={};for(const k of ['keys','bass','drums','lead','vinyl']){lay[k]=G(0);lay[k].connect(bus)}
   // a small room: a made-up reverb tail, no file
   const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
@@ -2027,11 +2031,14 @@ const SND=(()=>{
  function init(){if(ctx||!AC)return;try{ctx=new AC()}catch(e){ctx=null;return}build();
   // the drag whoosh: a band of soft noise, as loud as the view turns fast
   const s=ctx.createBufferSource();s.buffer=M.nb;s.loop=true;whF=ctx.createBiquadFilter();whF.type='bandpass';whF.frequency.value=500;whF.Q.value=0.7;wh=ctx.createGain();wh.gain.value=0;s.connect(whF);whF.connect(wh);wh.connect(sfx);s.start();
+  // the car's slide: a band of gravelly noise and a faint tyre squeal, as loud as the spin and the scroll
+  {const s2=ctx.createBufferSource();s2.buffer=M.nb;s2.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=1.3;skG=ctx.createGain();skG.gain.value=0;s2.connect(bp);bp.connect(skG);skG.connect(sfx);s2.start();
+   const sq=ctx.createOscillator(),lf=ctx.createOscillator(),lg=ctx.createGain();sq.type='triangle';sq.frequency.value=1250;lf.frequency.value=9;lg.gain.value=45;lf.connect(lg);lg.connect(sq.frequency);sqG=ctx.createGain();sqG.gain.value=0;sq.connect(sqG);sqG.connect(sfx);sq.start();lf.start()}
   master.gain.value=on?0.6:0;nextT=ctx.currentTime+0.06;setInterval(sched,25);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)ctx.suspend();else if(on)ctx.resume()})}
  const ok=()=>!REN&&!!ctx&&on&&ctx.state==='running';
  function sched(){if(!ok())return;const now=ctx.currentTime;if(nextT<now-0.1)nextT=now+0.04;// after a pause, pick the beat up again
-  const want=STORY?1:0;if(want!==mOn){mOn=want;music.gain.setTargetAtTime(want,now,0.3)}// Backstage is quiet
+  const want=STORY?1:0;if(want!==mOn){mOn=want;music.gain.setTargetAtTime(want,now,0.3);if(!want&&skG){skG.gain.setTargetAtTime(0,now,0.05);sqG.gain.setTargetAtTime(0,now,0.05)}}// Backstage is quiet
   while(nextT<now+0.12){M.playStep(nextT,step++);nextT+=M.SD}}
  // the effects: soft electric-piano plucks and glockenspiel bells in the music's key (t is the audio time to play at)
  const T0=()=>ctx.currentTime+0.01,K=()=>M.S.key;
@@ -2059,7 +2066,58 @@ const SND=(()=>{
    if(c.txt!==SEEN.t[i]){if(go&&c.o>0.3&&SEEN.t[i]!==undefined){if(c.txt.endsWith('+'))levelUp();else tick(parseInt(c.txt,10)/[0,0,300,70,75,45][i])}SEEN.t[i]=c.txt}}
   if(fin&&!SEEN.fin&&go)fanfare();SEEN.fin=fin;
   SAY.forEach((s,i)=>{if(s.on&&!SEEN.say[i]&&go&&performance.now()-(s.tt||0)>3000){s.tt=performance.now();talk(s)}SEEN.say[i]=s.on});
-  if(go&&wh){const sp=look.drag&&look.go?Math.abs(look.yaw-SEEN.yaw)/Math.max(dt,1e-3):0;wh.gain.setTargetAtTime(Math.min(1,sp/2.5)*0.16,now,0.06);whF.frequency.setTargetAtTime(350+Math.min(sp,4)*400,now,0.08)}SEEN.yaw=look.yaw}
+  if(go&&wh){const sp=look.drag&&look.go?Math.abs(look.yaw-SEEN.yaw)/Math.max(dt,1e-3):0;wh.gain.setTargetAtTime(Math.min(1,sp/2.5)*0.16,now,0.06);whF.frequency.setTargetAtTime(350+Math.min(sp,4)*400,now,0.08)}SEEN.yaw=look.yaw;life(u,dt,go,now)}
+ // the world's own sounds: footsteps, applause, the car's slide, the elephant, the sheep and the koi
+ function nzS(t,dur,vol,type,fq,q){const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=M.nb;fl.type=type;fl.frequency.value=fq;fl.Q.value=q||0.7;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0005,t+dur);s.connect(fl);fl.connect(g);g.connect(sfx);s.start(t,Math.random()*1.5);s.stop(t+dur+0.02)}
+ function thud(t,vol,f0,f1,d){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0005,t+d);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+d+0.02)}
+ function foot(t,v){nzS(t,0.045,0.05*v,'lowpass',1200+Math.random()*1000,0.6);thud(t,0.05*v,95,55,0.06)}// a soft footfall on the trail
+ function clap(t,v){nzS(t,0.03+Math.random()*0.03,0.11*v,'bandpass',1000+Math.random()*1000,1.1);nzS(t+0.006,0.02,0.04*v,'highpass',3000,0.7)}
+ function grit(t,a){nzS(t,0.02+Math.random()*0.03,0.06*a,'bandpass',1800+Math.random()*1500,1.5)}// gravel under the tyres
+ function skidShot(t){const s=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=M.nb;bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=1.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.11,t+0.35);g.gain.linearRampToValueAtTime(0,t+1.1);s.connect(bp);bp.connect(g);g.connect(sfx);s.start(t);s.stop(t+1.2);for(let i=0;i<14;i++)grit(t+0.1+Math.random()*0.8,0.8)}// the slide as one go (for the preview)
+ function trumpet(t,v,big){// an elephant call: a brassy swoop with breath in it. big: "ばーお〜", a bright "baa" up, then a long "ooo" that falls and closes
+  const f0=(big?410:380)*(big?1:0.92+Math.random()*0.16),d=big?1.75:0.75+Math.random()*0.4,g=ctx.createGain(),fa=ctx.createBiquadFilter(),fb=ctx.createBiquadFilter(),vib=ctx.createOscillator(),vg=ctx.createGain();
+  fa.type='bandpass';fa.frequency.value=950;fa.Q.value=1.4;fb.type='bandpass';fb.frequency.value=2300;fb.Q.value=2.5;vib.frequency.value=6.5;vg.gain.value=f0*(big?0.035:0.025);vib.connect(vg);
+  if(big){fa.frequency.setValueAtTime(1100,t+0.5);fa.frequency.exponentialRampToValueAtTime(560,t+0.85);fb.frequency.setValueAtTime(2500,t+0.5);fb.frequency.exponentialRampToValueAtTime(950,t+0.85)}
+  for(const dd of [0,7,-5]){if(!big&&dd<0)continue;const o=ctx.createOscillator();o.type='sawtooth';o.detune.value=dd;
+   if(big){o.frequency.setValueAtTime(f0*0.62,t);o.frequency.exponentialRampToValueAtTime(f0*1.25,t+0.14);o.frequency.setValueAtTime(f0*1.25,t+0.45);o.frequency.exponentialRampToValueAtTime(f0*1.38,t+0.62);o.frequency.exponentialRampToValueAtTime(f0*0.78,t+d)}
+   else{o.frequency.setValueAtTime(f0*0.75,t);o.frequency.exponentialRampToValueAtTime(f0*1.3,t+0.16);o.frequency.setValueAtTime(f0*1.3,t+d*0.5);o.frequency.exponentialRampToValueAtTime(f0*0.8,t+d)}
+   vg.connect(o.frequency);o.connect(fa);o.connect(fb);o.start(t);o.stop(t+d+0.1)}
+  vib.start(t);vib.stop(t+d+0.1);fa.connect(g);fb.connect(g);const a=(big?0.1:0.09)*v;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.07);g.gain.setTargetAtTime(a*0.8,t+0.07,0.3);
+  if(big){g.gain.setTargetAtTime(a*0.95,t+0.48,0.05);g.gain.setTargetAtTime(a*0.55,t+0.75,0.4)}g.gain.setTargetAtTime(0,t+d-0.1,0.07);g.connect(sfx);
+  nzS(t,d,0.02*v,'bandpass',1400,0.8)}
+ function bleat(t,v,s,n){// "meh meh": a nasal buzz through "eh" vowel filters, its loudness wobbling; lambs are higher
+  const nm=typeof s==='string'?s:(s&&s.w&&s.w.userData.piece)||'',lamb=nm.includes('Lamb'),f0=(lamb?440:300)*(0.93+Math.random()*0.14);
+  for(let i=0;i<n;i++){const ts=t+i*(0.38+Math.random()*0.06),d=0.28+Math.random()*0.1,o=ctx.createOscillator(),tr=ctx.createGain(),am=ctx.createOscillator(),amg=ctx.createGain(),g=ctx.createGain();
+   o.type='sawtooth';o.frequency.setValueAtTime(f0*(i?0.97:1.05),ts);o.frequency.linearRampToValueAtTime(f0*(i?0.88:0.95),ts+d);
+   am.frequency.value=9+Math.random()*3;amg.gain.value=0.4;tr.gain.value=0.6;am.connect(amg);amg.connect(tr.gain);o.connect(tr);
+   for(const [fq,q,gn] of [[600,5,1],[1800,7,0.7],[2700,9,0.4]]){const f=ctx.createBiquadFilter(),fg=ctx.createGain();f.type='bandpass';f.frequency.value=fq*(lamb?1.12:1);f.Q.value=q;fg.gain.value=gn;tr.connect(f);f.connect(fg);fg.connect(g)}
+   const a=0.22*v;g.gain.setValueAtTime(0,ts);g.gain.linearRampToValueAtTime(a,ts+0.035);g.gain.setTargetAtTime(a*0.7,ts+0.035,0.15);g.gain.setTargetAtTime(0,ts+d,0.04);g.connect(sfx);
+   o.start(ts);am.start(ts);o.stop(ts+d+0.2);am.stop(ts+d+0.2)}}
+ function bubble(t,v){const o=ctx.createOscillator(),g=ctx.createGain(),f=450+Math.random()*900,d=0.04+Math.random()*0.06;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(2.2+Math.random()),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.07*v,t+0.003);g.gain.exponentialRampToValueAtTime(0.0005,t+d+0.03);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+d+0.05)}
+ function blub(t,v,n){for(let i=0;i<n;i++)bubble(t+i*(0.035+Math.random()*0.07),v*(0.5+Math.random()*0.5))}
+ function splash(t,v){nzS(t,0.3,0.07*v,'lowpass',1600,0.5);nzS(t,0.12,0.04*v,'bandpass',3200,0.8)}
+ // can the camera hear it: on screen and near, 1 close .. 0 at maxD (and 0 off screen)
+ const WP=new V3(),PV=new V3(),LV={st:0,cl:0,u:-1,ele:0,sh:0,c:{foot:0,clap:0,skid:0,trumpet:0,call:0,bleat:0,koi:0,blub:0}};// c: how many of each so far (for testing)
+ function heardV(P,maxD){const d=P.distanceTo(cam.position);if(d>maxD)return 0;PV.copy(P).project(cam);if(PV.z>1||Math.abs(PV.x)>1.15||Math.abs(PV.y)>1.15)return 0;return 1-d/maxD}
+ const heard=(o,maxD)=>o&&o.visible?heardV(o.getWorldPosition(WP),maxD):0;
+ function life(u,dt,go,now){if(LV.u<0||!go||!STORY){LV.u=u;return}const wu=LV.u,du=u-wu,us=Math.abs(du)/Math.max(dt,1e-3),walk=Math.abs(du)<0.1;LV.u=u;// walk: the story moved by scrolling, not a jump
+  // the car: a gravelly slide while it spins into its spot, only while the story moves through it
+  if(skG){const k=clamp01((u-1.44)/0.14),sk=u>1.44&&u<1.58?Math.sin(Math.PI*k):0,a=Math.min(1,us/0.12)*sk;skG.gain.setTargetAtTime(a*0.11,now,0.05);sqG.gain.setTargetAtTime(a*0.012,now,0.05);if(a>0.15){LV.c.skid++;if(Math.random()<a*0.6)grit(now+Math.random()*0.03,a)}}
+  // footsteps: a soft step each time a walking person's foot lands, a few at a time so the crowd patters
+  let n=0;for(const p of team){if(!(p.wk>0.4)){p._st=undefined;continue}const s=Math.floor((p.wph||0)/Math.PI);if(p._st!==undefined&&s!==p._st&&n<4&&now-LV.st>0.03){const h=heard(p.w,45);if(h>0){foot(now+Math.random()*0.02,h*p.wk);LV.c.foot++;LV.st=now;n++}}p._st=s}
+  // applause: a clap each time a person's hands meet
+  n=0;for(const p of team){if(!(p.clW>0.25)){p._cm=undefined;continue}if(p._cm!==undefined&&p._cm<0.85&&p.clM>=0.85&&n<6&&now-LV.cl>0.012){const h=heard(p.w,60);if(h>0){clap(now+Math.random()*0.015,(0.4+0.6*h)*p.clW);LV.c.clap++;LV.cl=now;n++}}p._cm=p.clM}
+  const A=ACTR;if(!A)return;
+  // the elephant: "ばーお〜" at the glass logo as its last letter comes up, and a small call now and then
+  if(walk&&du>0&&wu<ELE_U&&u>=ELE_U){trumpet(now+0.03,1,true);LV.ele=now;LV.c.call++}
+  else if(Math.abs(u-ELE_U)>0.08)for(const a of A.zoo)if(a.w.userData.piece==='Elephant'){const h=heard(a.w,70);if(h>0&&now-LV.ele>6&&Math.random()<dt/12){trumpet(now+0.05,0.5+0.5*h);LV.ele=now;LV.c.trumpet++}}
+  // the sheep: "meh meh" as the flock wakes up, then now and then
+  if(walk&&du>0&&wu<0.76&&u>=0.76&&A.flock[0]){bleat(now+0.05,1,A.flock[0],2);LV.sh=now;LV.c.bleat++}
+  if(now-LV.sh>4&&Math.random()<dt/7){const L=A.flock.filter(s=>heard(s.w,55)>0);if(L.length){const s=L[Math.random()*L.length|0];bleat(now+0.05,0.5+0.5*heard(s.w,55),s,Math.random()<0.65?2:1);LV.sh=now;LV.c.bleat++}}
+  // the koi: bubbles and a splash as each one comes up out of the lake and as it dives back in, and a few bubbles while they hold their balloons
+  let kw=0;n=0;for(const b of BAL.B){if(b.kind!==0||!b.f)continue;const up=u>=b.u&&u<b.f.fr+0.045;if(up)kw++;
+   if(walk&&b._up!==undefined&&up!==b._up&&n<3){const h=heardV(WP.set(b.f.x,BAL.knot.y-1,b.f.z),70);if(h>0){splash(now,h*(up?0.7:1));blub(now+(up?0.05:0.12),h,up?3:4);n++;LV.c.koi++}}b._up=up}
+  if(kw>0&&Math.random()<dt*Math.min(4,kw*0.4)){const h=heardV(WP.set(BAL.knot.x,BAL.knot.y-1,BAL.knot.z),70);if(h>0){blub(now,0.6*h,1+(Math.random()*3|0));LV.c.blub++}}}
  function hover(p,force){if(p===hv&&!force)return;hv=p;if(!p||!ok())return;const n=performance.now();if(n-hvT<70&&!force)return;hvT=n;pluck(p)}
  // once the sound is on, the first click, tap or key wakes it up; a button press blips
  function unlock(){if(!on)return;init();if(ctx&&ctx.state==='suspended'&&!document.hidden)ctx.resume()}
@@ -2078,7 +2136,7 @@ const SND=(()=>{
  // a preview of the music outside the page (debug only): plan = [[seconds, chapter, energy, finale]], fx = [[seconds, effect name, ...arguments]]
  async function render(sec,plan,fx=[]){const keep={ctx,master,music,sfx,M,tickT},SR=32000;REN=true;
   ctx=new OfflineAudioContext(1,Math.ceil(sec*SR),SR);build();master.gain.value=0.6;music.gain.value=1;tickT=0;
-  const FX={blip,bloop,tick,levelUp,fanfare,pluck,talk};let pi=0,fi=0,st=0;
+  const FX={blip,bloop,tick,levelUp,fanfare,pluck,talk,step:(v,t)=>foot(t,v),clap:(v,t)=>clap(t,v),trumpet:(v,t)=>trumpet(t,v),call:t=>trumpet(t,1,true),bleat:(nm,k,t)=>bleat(t,1,nm,k),blub:(k,t)=>blub(t,1,k),splash:t=>splash(t,1),skid:t=>skidShot(t)};let pi=0,fi=0,st=0;
   for(let t=0.02;t<sec-0.4;t+=M.SD){
    while(pi<plan.length&&plan[pi][0]<=t){const [,c,e,f]=plan[pi++];Object.assign(M.S,{chap:c,E:e,fin:!!f});const tg=M.targets();for(const k in tg)M.lay[k].gain.setTargetAtTime(tg[k],t,0.25)}
    while(fi<fx.length&&fx[fi][0]<=t){const [at,fn,...a]=fx[fi++];FX[fn](...a,at)}
@@ -2089,7 +2147,7 @@ const SND=(()=>{
   let pk=0,ss=0;for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]));pk=Math.max(pk,Math.abs(x));ss+=x*x;v.setInt16(44+i*2,x*32767,true)}
   let bin='';const u8=new Uint8Array(ab);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
   return {peak:pk,rms:Math.sqrt(ss/n),wav:btoa(bin)}}
- return {story,hover,render,get stat(){return {state:ctx&&ctx.state,on,chap,key:M?M.S.key:0,energy:+energy.toFixed(2),layers:{...cur},dirDown}}};
+ return {story,hover,render,get stat(){return {state:ctx&&ctx.state,on,chap,key:M?M.S.key:0,energy:+energy.toFixed(2),layers:{...cur},dirDown,fx:{...LV.c}}}};
 })();
 const tmpV=new V3();let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
