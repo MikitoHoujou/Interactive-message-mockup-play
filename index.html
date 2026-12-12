@@ -1147,11 +1147,13 @@ function pineLo(){const k=new Kit();k.rod(PAL.bark,[0,0,0],[0,0.3,0],0.03,5,{fla
 const CLR=[[13,31,8],[-56.5,-35.5,12],[-44,-63,18],[-82,-50,11],[-30,31,14],[-44,28,11],[-17,28,10],[-12,24,8]];
 const inClr=(x,z,pad=0)=>{for(const [cx,cz,r] of CLR)if((x-cx)**2+(z-cz)**2<(r+pad)**2)return true;return false};
 const inPlaza=(x,z,pad=0)=>Math.abs(x-1)<17+pad&&Math.abs(z-9)<16+pad;
-// the big tree: the team's own 2025 tree (tools/build_tree.py makes web/tree.glb from its Blender file), on the strip of land between the river's two arms, west of the lake.
-// x,z is the foot of the trunk; its canopy leans west by cx,cz (in tree heights). The scattered trees under it are left out where they would be placed,
+// the big tree: the team's own 2025 tree (tools/build_tree.py makes web/tree.glb from its Blender file), on the lake's west shore where the strip of land between
+// the river's two arms meets the water, so the story sees it (the koi scene most of all). x,z is the foot of the trunk; in the model the canopy leans along -x by
+// cx,cz (in tree heights), and ry turns it so it leans out over the water. The scattered trees under it are left out where they would be placed,
 // after their random numbers are drawn, so the rest of the forest keeps its layout.
-const BIGT={x:-117,z:-19,h:11,ry:0,cx:-0.4,cz:0.03},BIGT_TREES=new Set(['rt','pn','lo','pl']);
-const bigTreeOut=(kind,x,z)=>{const fd=Math.hypot(x-BIGT.x,z-BIGT.z),cd=Math.hypot(x-BIGT.x-BIGT.cx*BIGT.h,z-BIGT.z-BIGT.cz*BIGT.h);return BIGT_TREES.has(kind)?cd<8.5||fd<4.5:(kind==='bu'||kind==='rk')&&fd<3};
+const BIGT={x:-105.2,z:-28,h:11,ry:Math.PI,cx:-0.4,cz:0.03},BIGT_TREES=new Set(['rt','pn','lo','pl']);
+const BIGT_C={x:BIGT.x+(BIGT.cx*Math.cos(BIGT.ry)+BIGT.cz*Math.sin(BIGT.ry))*BIGT.h,z:BIGT.z+(-BIGT.cx*Math.sin(BIGT.ry)+BIGT.cz*Math.cos(BIGT.ry))*BIGT.h};// the canopy's middle, on the ground
+const bigTreeOut=(kind,x,z)=>{const fd=Math.hypot(x-BIGT.x,z-BIGT.z),cd=Math.hypot(x-BIGT_C.x,z-BIGT_C.z);return BIGT_TREES.has(kind)?cd<8.5||fd<4.5:(kind==='bu'||kind==='rk')&&fd<3};
 const NEAR=[];// scattered trees, bushes and rocks that shrink away from the chase camera (see fadeNear)
 {const VAR={rt:[roundTree(1,3),roundTree(1,7),roundTree(1,12)],pn:[pine(1)],lo:[lolly(5),lolly(9)],pl:[pineLo()],bu:[bush(21,false),bush(22,true),bush(23,false)],rk:[rock(41,1),rock(44,1)],gr:[grass(51),grass(57)],
   fl:[PAL.pink,PAL.yellow,PAL.white,PAL.purple,PAL.orange].map((h,i)=>flowerPatch(h,80+i,3,0.5))};
@@ -1440,6 +1442,18 @@ const Aof=u=>{if(u<=AK[0][0])return AK[0][1];for(let i=1;i<AK.length;i++)if(u<=A
 // and is still there to the right of the balloons in the clients chapter.
 // The glass is a dispersion shader: the lake, sky and trees seen through it split into a rainbow, read from a cube map taken once in place.
 const ELE_U=3.7;// the logo's last letter is up: the elephant's call
+// while the glass logo is up, the elephant points its trunk at it; the body stays as it is. The trunk has three bones of its own (trunk_1..3, from tools/build_elephant.py,
+// no keys in the clips): the turn from where the trunk hangs to the logo is shared out along them (most at the root, so it lifts), and the tip ends up pointing at it.
+const _tq=new THREE.Quaternion(),_tq2=new THREE.Quaternion(),_tq3=new THREE.Quaternion(),_tI=new THREE.Quaternion(),_tv=new V3(),_tv2=new V3();
+function trunkAim(a,u){
+if(a.tb===undefined){a.tb=['trunk_1','trunk_2','trunk_3'].map(n=>a.o.getObjectByName(n)).filter(Boolean).map(b=>({b,q:b.quaternion.clone()}));if(a.tb.length<3)a.tb=null}
+if(!a.tb)return;for(const k of a.tb)k.b.quaternion.copy(k.q);
+const w=ss(3.54,3.68,u)*(1-ss(3.9,3.98,u));if(w<0.002)return;
+const b1=a.tb[0].b,L=LOGO.LG.position;b1.updateWorldMatrix(true,false);b1.getWorldQuaternion(_tq);b1.getWorldPosition(_tv);
+_tv2.set(L.x,L.y+9,L.z).sub(_tv).normalize();_tv.set(0,1,0).applyQuaternion(_tq);// at the upper letters, so the trunk is raised; the bones run along their own +y
+_tq2.setFromUnitVectors(_tv,_tv2);const ang=2*Math.acos(Math.min(1,Math.abs(_tq2.w)));if(ang>2.5)_tq2.slerp(_tI,1-2.5/ang);// never folds back over the head
+_tq3.copy(_tq).invert().multiply(_tq2).multiply(_tq);// the same turn, in the first bone's frame
+[0.62,0.24,0.14].forEach((f,i)=>{const k=a.tb[i];if(i)_tq3.premultiply(_tq.copy(k.q).invert()).multiply(k.q);k.b.quaternion.copy(k.q).multiply(_tq2.slerpQuaternions(_tI,_tq3,f*w))})}
 const LOGO=(()=>{const U0=3.52,WD=9,LG=new THREE.Group(),LR=new THREE.Group(),LC=new THREE.Group();LG.visible=false;LG.add(LR);LR.add(LC);storyRoot.add(LG);
  const env=new THREE.WebGLCubeRenderTarget(256),cc=new THREE.CubeCamera(0.5,600,env);let cap=0,ready=false,s=1,hl=6,cy=5;const pv=[];let lt=0,was=false;
  const gU={env:{value:env.texture},uT:{value:0},uGlow:{value:0.6}};
@@ -1720,11 +1734,8 @@ function actors(dt,t,u,A){const R=ACTR;shdN=0;
  const q=ss(3.3,3.9,u);
  for(const a of R.zoo){const [x0,z0]=shoreAt(a.t0,a.k0),[x1,z1]=shoreAt(a.t1,a.k1);_t.set(lerp(x0,x1,q),0,lerp(z0,z1,q));let face=a.face;
   const kp=ss(6.3,6.4,u);if(kp>0){_t.x=lerp(_t.x,a.pho[0],kp);_t.z=lerp(_t.z,a.pho[1],kp);face=0}
-  // the elephant turns to the glass logo as it rises out of the lake, and when the last letter is up it lifts its front and calls to it ("ばーお〜")
-  if(a.nm==='Elephant'){const L=LOGO.LG.position;if(u>3.5&&u<3.96)face=Math.atan2(L.x-a.sp.x,L.z-a.sp.z);if(a._u!==undefined&&a._u<ELE_U&&u>=ELE_U)a.trT=t;a._u=u;
-   const e=!RM&&a.trT!==undefined?Math.max(0,Math.sin(Math.PI*Math.min(1,(t-a.trT)/1.7))):0;a.inner.rotation.x=-0.17*e;a.inner.position.y=Math.sin(0.17*e)*a.size*0.5}
   const fw=flyAt(a,_t.x,_t.z,a.pho,u,t,_f2);if(fw>=0)stepActor(a,_f2.x,_f2.z,null,dt,1e4);else stepActor(a,_t.x,_t.z,face,dt,3.5);
-  const y=fw>=0?_f2.y:groundY(a.sp.x,a.sp.z);a.w.position.set(a.sp.x,y,a.sp.z);a.w.rotation.y=a.hd;aniPose(a);airPose(a,fw);shdA(a,y,a.wid*1.3,a.size*1.05)}
+  const y=fw>=0?_f2.y:groundY(a.sp.x,a.sp.z);a.w.position.set(a.sp.x,y,a.sp.z);a.w.rotation.y=a.hd;aniPose(a);airPose(a,fw);if(a.nm==='Elephant')trunkAim(a,u);shdA(a,y,a.wid*1.3,a.size*1.05)}
  SHD.count=shdN;SHD.instanceMatrix.needsUpdate=true}
 
 /* ---------- camera: keyed shots along the scroll; the camera eases into each key and holds ---------- */
@@ -2059,7 +2070,7 @@ const SND=(()=>{
  function bell(m,t,v){for(const [r,a,d] of [[1,0.045,1],[2.76,0.012,0.35],[5.4,0.005,0.2]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=mtof(m)*r;g.gain.setValueAtTime(a*v,t);g.gain.exponentialRampToValueAtTime(0.0003,t+d);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+d+0.05)}}
  function blip(t=T0()){soft(84+K(),t,0.12,0.05,0.8)}
  function bloop(t=T0()){bell(79+K(),t,0.9);bell(84+K(),t+0.09,1)}
- function tick(fr,t=T0()){if(t-tickT<0.05)return;tickT=t;soft(84+K()+Math.round(Math.max(0,Math.min(1,fr||0))*12),t,0.06,0.03,0.5)}
+ function tick(fr,t=T0()){if(t-tickT<0.06)return;tickT=t;soft(79+K()+Math.round(Math.max(0,Math.min(1,fr||0))*12),t,0.05,0.026,0.12)}
  function levelUp(t=T0()){[0,4,7,11,14].forEach((x,i)=>soft(72+K()+x,t+i*0.06,0.5,0.05,1));bell(96+K(),t+0.32,1)}
  function fanfare(t=T0()){const k=K();[-12,-8,-5,-1,2].forEach((x,i)=>soft(72+k+x,t+i*0.02,1.6,0.06,1.1));soft(48+k,t,1.6,0.12,0.4);[7,12,16,19,24].forEach((x,i)=>bell(72+k+x,t+0.25+i*0.09,0.9));levelUp(t+0.9)}
  function pluck(name,t=T0()){let h=7;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))>>>0;soft(72+K()+PENTA[h%5]+((h>>4)%2)*12,t,0.45,0.07,0.9)}// each figure always gets its own note
@@ -2072,9 +2083,9 @@ const SND=(()=>{
   if(M)Object.assign(M.S,{chap:d,E:energy,fin,down:dirDown});
   const go=ok(),now=go?ctx.currentTime:0;
   if(go){const tg=M.targets();for(const k in tg)if(Math.abs(tg[k]-cur[k])>0.01){cur[k]=tg[k];M.lay[k].gain.setTargetAtTime(tg[k],now,0.25)}}
-  // the milestone cards: a bell as one comes up, ticks while it counts, a little run when it lands
+  // the milestone cards: a bell as one comes up, ticks while it counts (not the projects count, which runs with the flags), a little run when it lands
   for(let i=2;i<=5&&i<SC.length;i++){const c=SC[i],up=c.o>0.01;if(up&&!SEEN.c[i]&&go)bloop();SEEN.c[i]=up;
-   if(c.txt!==SEEN.t[i]){if(go&&c.o>0.3&&SEEN.t[i]!==undefined){if(c.txt.endsWith('+'))levelUp();else tick(parseInt(c.txt,10)/[0,0,300,70,75,45][i])}SEEN.t[i]=c.txt}}
+   if(c.txt!==SEEN.t[i]){if(go&&c.o>0.3&&SEEN.t[i]!==undefined){if(c.txt.endsWith('+'))levelUp();else if(i!==2)tick(parseInt(c.txt,10)/[0,0,300,70,75,45][i])}SEEN.t[i]=c.txt}}
   if(fin&&!SEEN.fin&&go)fanfare();SEEN.fin=fin;
   SAY.forEach((s,i)=>{if(s.on&&!SEEN.say[i]&&go&&performance.now()-(s.tt||0)>3000){s.tt=performance.now();talk(s)}SEEN.say[i]=s.on});
   if(go&&wh){const sp=look.drag&&look.go?Math.abs(look.yaw-SEEN.yaw)/Math.max(dt,1e-3):0;wh.gain.setTargetAtTime(Math.min(1,sp/2.5)*0.16,now,0.06);whF.frequency.setTargetAtTime(350+Math.min(sp,4)*400,now,0.08)}SEEN.yaw=look.yaw;life(u,dt,go,now)}
@@ -2082,20 +2093,20 @@ const SND=(()=>{
  function nzS(t,dur,vol,type,fq,q){const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=M.nb;fl.type=type;fl.frequency.value=fq;fl.Q.value=q||0.7;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0005,t+dur);s.connect(fl);fl.connect(g);g.connect(sfx);s.start(t,Math.random()*1.5);s.stop(t+dur+0.02)}
  function thud(t,vol,f0,f1,d){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0005,t+d);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+d+0.02)}
  function foot(t,v){nzS(t,0.045,0.05*v,'lowpass',1200+Math.random()*1000,0.6);thud(t,0.05*v,95,55,0.06)}// a soft footfall on the trail
- function clap(t,v){nzS(t,0.03+Math.random()*0.03,0.11*v,'bandpass',1000+Math.random()*1000,1.1);nzS(t+0.006,0.02,0.04*v,'highpass',3000,0.7)}
+ function clap(t,v){nzS(t,0.025+Math.random()*0.02,0.1*v,'bandpass',1100+Math.random()*700,1.6)}
  function grit(t,a){nzS(t,0.02+Math.random()*0.03,0.06*a,'bandpass',1800+Math.random()*1500,1.5)}// gravel under the tyres
  function skidShot(t){const s=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=M.nb;bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=1.3;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.11,t+0.35);g.gain.linearRampToValueAtTime(0,t+1.1);s.connect(bp);bp.connect(g);g.connect(sfx);s.start(t);s.stop(t+1.2);for(let i=0;i<14;i++)grit(t+0.1+Math.random()*0.8,0.8)}// the slide as one go (for the preview)
- function trumpet(t,v,big){// an elephant call: a brassy swoop with breath in it. big: "ばーお〜", a bright "baa" up, then a long "ooo" that falls and closes
-  const f0=(big?410:380)*(big?1:0.92+Math.random()*0.16),d=big?1.75:0.75+Math.random()*0.4,g=ctx.createGain(),fa=ctx.createBiquadFilter(),fb=ctx.createBiquadFilter(),vib=ctx.createOscillator(),vg=ctx.createGain();
-  fa.type='bandpass';fa.frequency.value=950;fa.Q.value=1.4;fb.type='bandpass';fb.frequency.value=2300;fb.Q.value=2.5;vib.frequency.value=6.5;vg.gain.value=f0*(big?0.035:0.025);vib.connect(vg);
-  if(big){fa.frequency.setValueAtTime(1100,t+0.5);fa.frequency.exponentialRampToValueAtTime(560,t+0.85);fb.frequency.setValueAtTime(2500,t+0.5);fb.frequency.exponentialRampToValueAtTime(950,t+0.85)}
-  for(const dd of [0,7,-5]){if(!big&&dd<0)continue;const o=ctx.createOscillator();o.type='sawtooth';o.detune.value=dd;
-   if(big){o.frequency.setValueAtTime(f0*0.62,t);o.frequency.exponentialRampToValueAtTime(f0*1.25,t+0.14);o.frequency.setValueAtTime(f0*1.25,t+0.45);o.frequency.exponentialRampToValueAtTime(f0*1.38,t+0.62);o.frequency.exponentialRampToValueAtTime(f0*0.78,t+d)}
+ function trumpet(t,v,big){// an elephant call: a brassy swoop with breath in it. big: "ばーお〜", a light, bright "baa" up, then an "ooo" that falls and closes
+ const f0=(big?530:380)*(big?1:0.92+Math.random()*0.16),d=big?1.2:0.75+Math.random()*0.4,g=ctx.createGain(),fa=ctx.createBiquadFilter(),fb=ctx.createBiquadFilter(),vib=ctx.createOscillator(),vg=ctx.createGain();
+  fa.type='bandpass';fa.frequency.value=950;fa.Q.value=1.4;fb.type='bandpass';fb.frequency.value=2300;fb.Q.value=2.5;vib.frequency.value=6.5;vg.gain.value=f0*(big?0.028:0.025);vib.connect(vg);
+  if(big){fa.frequency.setValueAtTime(1350,t);fa.frequency.setValueAtTime(1350,t+0.34);fa.frequency.exponentialRampToValueAtTime(820,t+0.58);fb.frequency.setValueAtTime(3000,t);fb.frequency.setValueAtTime(3000,t+0.34);fb.frequency.exponentialRampToValueAtTime(1700,t+0.58)}
+  for(const dd of [0,7,-5]){if(dd<0)continue;const o=ctx.createOscillator();o.type='sawtooth';o.detune.value=dd;
+   if(big){o.frequency.setValueAtTime(f0*0.72,t);o.frequency.exponentialRampToValueAtTime(f0*1.2,t+0.1);o.frequency.setValueAtTime(f0*1.2,t+0.32);o.frequency.exponentialRampToValueAtTime(f0*1.3,t+0.44);o.frequency.exponentialRampToValueAtTime(f0*0.86,t+d)}
    else{o.frequency.setValueAtTime(f0*0.75,t);o.frequency.exponentialRampToValueAtTime(f0*1.3,t+0.16);o.frequency.setValueAtTime(f0*1.3,t+d*0.5);o.frequency.exponentialRampToValueAtTime(f0*0.8,t+d)}
    vg.connect(o.frequency);o.connect(fa);o.connect(fb);o.start(t);o.stop(t+d+0.1)}
-  vib.start(t);vib.stop(t+d+0.1);fa.connect(g);fb.connect(g);const a=(big?0.1:0.09)*v;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.07);g.gain.setTargetAtTime(a*0.8,t+0.07,0.3);
-  if(big){g.gain.setTargetAtTime(a*0.95,t+0.48,0.05);g.gain.setTargetAtTime(a*0.55,t+0.75,0.4)}g.gain.setTargetAtTime(0,t+d-0.1,0.07);g.connect(sfx);
-  nzS(t,d,0.02*v,'bandpass',1400,0.8)}
+  vib.start(t);vib.stop(t+d+0.1);fa.connect(g);fb.connect(g);const a=(big?0.058:0.09)*v;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.05);g.gain.setTargetAtTime(a*0.8,t+0.05,0.25);
+  if(big){g.gain.setTargetAtTime(a*0.9,t+0.33,0.05);g.gain.setTargetAtTime(a*0.5,t+0.52,0.3)}g.gain.setTargetAtTime(0,t+d-0.1,0.07);g.connect(sfx);
+  nzS(t,d,(big?0.01:0.02)*v,'bandpass',big?2000:1400,0.8)}
  function bleat(t,v,s,n){// "meh meh": a nasal buzz through "eh" vowel filters, its loudness wobbling; lambs are higher
   const nm=typeof s==='string'?s:(s&&s.w&&s.w.userData.piece)||'',lamb=nm.includes('Lamb'),f0=(lamb?440:300)*(0.93+Math.random()*0.14);
   for(let i=0;i<n;i++){const ts=t+i*(0.38+Math.random()*0.06),d=0.28+Math.random()*0.1,o=ctx.createOscillator(),tr=ctx.createGain(),am=ctx.createOscillator(),amg=ctx.createGain(),g=ctx.createGain();
@@ -2115,9 +2126,9 @@ const SND=(()=>{
   // the car: a gravelly slide while it spins into its spot, only while the story moves through it
   if(skG){const k=clamp01((u-1.44)/0.14),sk=u>1.44&&u<1.58?Math.sin(Math.PI*k):0,a=Math.min(1,us/0.12)*sk;skG.gain.setTargetAtTime(a*0.11,now,0.05);sqG.gain.setTargetAtTime(a*0.012,now,0.05);if(a>0.15){LV.c.skid++;if(Math.random()<a*0.6)grit(now+Math.random()*0.03,a)}}
   // footsteps: a soft step each time a walking person's foot lands, a few at a time so the crowd patters
-  let n=0;for(const p of team){if(!(p.wk>0.4)){p._st=undefined;continue}const s=Math.floor((p.wph||0)/Math.PI);if(p._st!==undefined&&s!==p._st&&n<4&&now-LV.st>0.03){const h=heard(p.w,45);if(h>0){foot(now+Math.random()*0.02,h*p.wk);LV.c.foot++;LV.st=now;n++}}p._st=s}
+  let n=0;for(const p of team){if(!(p.wk>0.4)){p._st=undefined;continue}const s=Math.floor((p.wph||0)/Math.PI);if(p._st!==undefined&&s!==p._st&&n<1&&now-LV.st>0.1+Math.random()*0.05){const h=heard(p.w,45);if(h>0){foot(now+Math.random()*0.02,h*p.wk);LV.c.foot++;LV.st=now;n++}}p._st=s}
   // applause: a clap each time a person's hands meet
-  n=0;for(const p of team){if(!(p.clW>0.25)){p._cm=undefined;continue}if(p._cm!==undefined&&p._cm<0.85&&p.clM>=0.85&&n<6&&now-LV.cl>0.012){const h=heard(p.w,60);if(h>0){clap(now+Math.random()*0.015,(0.4+0.6*h)*p.clW);LV.c.clap++;LV.cl=now;n++}}p._cm=p.clM}
+  n=0;for(const p of team){if(!(p.clW>0.25)){p._cm=undefined;continue}if(p._cm!==undefined&&p._cm<0.85&&p.clM>=0.85&&n<1&&now-LV.cl>0.07+Math.random()*0.05){const h=heard(p.w,60);if(h>0){clap(now+Math.random()*0.015,(0.4+0.6*h)*p.clW);LV.c.clap++;LV.cl=now;n++}}p._cm=p.clM}
   const A=ACTR;if(!A)return;
   // the elephant: "ばーお〜" at the glass logo as its last letter comes up, and a small call now and then
   if(walk&&du>0&&wu<ELE_U&&u>=ELE_U){trumpet(now+0.03,1,true);LV.ele=now;LV.c.call++}
