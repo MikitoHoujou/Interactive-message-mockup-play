@@ -1147,11 +1147,16 @@ function pineLo(){const k=new Kit();k.rod(PAL.bark,[0,0,0],[0,0.3,0],0.03,5,{fla
 const CLR=[[13,31,8],[-56.5,-35.5,12],[-44,-63,18],[-82,-50,11],[-30,31,14],[-44,28,11],[-17,28,10],[-12,24,8]];
 const inClr=(x,z,pad=0)=>{for(const [cx,cz,r] of CLR)if((x-cx)**2+(z-cz)**2<(r+pad)**2)return true;return false};
 const inPlaza=(x,z,pad=0)=>Math.abs(x-1)<17+pad&&Math.abs(z-9)<16+pad;
+// the big tree: the team's own 2025 tree (tools/build_tree.py makes web/tree.glb from its Blender file), on the strip of land between the river's two arms, west of the lake.
+// x,z is the foot of the trunk; its canopy leans west by cx,cz (in tree heights). The scattered trees under it are left out where they would be placed,
+// after their random numbers are drawn, so the rest of the forest keeps its layout.
+const BIGT={x:-117,z:-19,h:11,ry:0,cx:-0.4,cz:0.03},BIGT_TREES=new Set(['rt','pn','lo','pl']);
+const bigTreeOut=(kind,x,z)=>{const fd=Math.hypot(x-BIGT.x,z-BIGT.z),cd=Math.hypot(x-BIGT.x-BIGT.cx*BIGT.h,z-BIGT.z-BIGT.cz*BIGT.h);return BIGT_TREES.has(kind)?cd<8.5||fd<4.5:(kind==='bu'||kind==='rk')&&fd<3};
 const NEAR=[];// scattered trees, bushes and rocks that shrink away from the chase camera (see fadeNear)
 {const VAR={rt:[roundTree(1,3),roundTree(1,7),roundTree(1,12)],pn:[pine(1)],lo:[lolly(5),lolly(9)],pl:[pineLo()],bu:[bush(21,false),bush(22,true),bush(23,false)],rk:[rock(41,1),rock(44,1)],gr:[grass(51),grass(57)],
   fl:[PAL.pink,PAL.yellow,PAL.white,PAL.purple,PAL.orange].map((h,i)=>flowerPatch(h,80+i,3,0.5))};
  const PL={};for(const k in VAR)PL[k]=VAR[k].map(()=>[]);
- const put=(kind,v,x,z,ry,s,dy=0)=>PL[kind][v].push(new THREE.Matrix4().compose(new V3(x,hgt(x,z)+dy,z),new THREE.Quaternion().setFromAxisAngle(AXY,ry),new V3(s,s,s)));
+ const put=(kind,v,x,z,ry,s,dy=0)=>{if(bigTreeOut(kind,x,z))return;PL[kind][v].push(new THREE.Matrix4().compose(new V3(x,hgt(x,z)+dy,z),new THREE.Quaternion().setFromAxisAngle(AXY,ry),new V3(s,s,s)))};
  const r=rng(2027),pass=(x0,x1,z0,z1,cs,fn)=>{for(let gx=x0;gx<x1;gx+=cs)for(let gz=z0;gz<z1;gz+=cs)fn(gx+r()*cs,gz+r()*cs)};
  pass(-300,262,-292,272,5.5,(x,z)=>{const hr=hillR(x,z);if(hr>1.9||(hr>1.0&&r()>0.5))return;const nz=0.5+0.5*Math.sin(x*0.05+Math.cos(z*0.04)*2)*Math.cos(z*0.045+1);
   if(r()>(0.06+0.8*ss(0.42,0.85,hr))*(0.55+0.9*nz)*QN)return;
@@ -1167,6 +1172,12 @@ const NEAR=[];// scattered trees, bushes and rocks that shrink away from the cha
  for(const k in VAR)VAR[k].forEach((kit,v)=>{const mats=PL[k][v];if(!mats.length)return;
   const ims=[];for(const {hex,o,list} of kit.m.values()){const im=new THREE.InstancedMesh(mergeGeometries(list,false),tm(hex,o),mats.length);mats.forEach((m,i)=>im.setMatrixAt(i,m));im.computeBoundingSphere();im.raycast=()=>{};storyRoot.add(im);ims.push(im)}
   if(k!=='gr'&&k!=='fl'){const n=mats.length,P=[],Q=[],S=[];for(const m of mats){const p=new V3(),q=new THREE.Quaternion(),sc=new V3();m.decompose(p,q,sc);P.push(p);Q.push(q);S.push(sc.x)}NEAR.push({ims,P,Q,S,f:new Float32Array(n).fill(1),hot:0})}})}
+// the big tree itself: its trunk and three greens of leaf lumps come as plain meshes and are coloured and inked here like the page's own trees
+loadGLB('tree').then(g=>{const k=new Kit(),C={trunk:PAL.bark,leaf0:'#3F7D4E',leaf1:'#5E9A4A',leaf2:'#9CC25E'};g.scene.updateMatrixWorld(true);
+ g.scene.traverse(m=>{const hex=m.isMesh&&C[m.name];if(!hex)return;const P=m.geometry.attributes.position,a=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){a[i*3]=P.getX(i);a[i*3+1]=P.getY(i);a[i*3+2]=P.getZ(i)}// the file's positions are packed: unpack before moving them
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(a,3));if(m.geometry.index)geo.setIndex(m.geometry.index.clone());geo.applyMatrix4(m.matrixWorld);k.add(geo,hex,{flat:true})});
+ const t=k.group('Big tree');t.scale.setScalar(BIGT.h);t.rotation.y=BIGT.ry;t.position.set(BIGT.x,hgt(BIGT.x,BIGT.z)-0.15,BIGT.z);t.traverse(m=>{if(m.isMesh)m.raycast=()=>{}});storyRoot.add(t);BIG_TREE=t}).catch(e=>console.warn('tree',e));
+let BIG_TREE=null;
 // mountains on the horizon, a few with snow; clouds drifting over
 {const k=new Kit(),r=rng(404),N=38,hx=['#7FA08E','#8EA9B8','#9DB1C6','#86A39A'];
  for(let i=0;i<N;i++){const a=i/N*Math.PI*2+r()*0.12,R=262+r()*70,H=50+r()*95,B0=H*1.05+r()*40,x0=VC.x+Math.cos(a)*R*1.05,z0=VC.z+Math.sin(a)*R*0.95,ry=r()*3,zs=0.8+r()*0.4;
@@ -2166,7 +2177,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  R.setRenderTarget(null);R.render(pScene,pCam);
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,rot,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get look(){return look},get u(){return uS},set u(v){uS=v},sim(u0,u1,rate,cb){const dt=1/30;let t=0;for(let u=u0;u<=u1+1e-9;u+=rate*dt){t+=dt;actors(dt,t,u,Aof(u));cb&&cb(u)}},SEED,FLG,BLM,BAL,FLY,LOGO,smixers,storyPick,SND};
+if(location.search.includes('debug'))window.WT={THREE,scene,cam,ctl,groups,pieces,focusOn,PANELS,mixers,team,rot,mod,applyP,openMod,selectP,storyRoot,setMode,goU,TR,RD,hgt,lakeD,shoreAt,JB,FCP,HF,fLoc,get ACTR(){return ACTR},get look(){return look},get u(){return uS},set u(v){uS=v},sim(u0,u1,rate,cb){const dt=1/30;let t=0;for(let u=u0;u<=u1+1e-9;u+=rate*dt){t+=dt;actors(dt,t,u,Aof(u));cb&&cb(u)}},SEED,FLG,BLM,BAL,FLY,LOGO,smixers,storyPick,SND,get BIG_TREE(){return BIG_TREE},BIGT};
 </script>
 </body>
 </html>
