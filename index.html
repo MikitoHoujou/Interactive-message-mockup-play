@@ -1946,8 +1946,8 @@ lpEl.addEventListener('keydown',e=>{const bs=[...lpEl.querySelectorAll('[data-la
    (browsers only allow sound after one; picking the language is that click). The speaker button beside EN / 日本語 turns it off, and the page remembers. ---------- */
 const SND=(()=>{
  const AC=window.AudioContext||window.webkitAudioContext,BPM=138,SD=60/BPM/4;// SD: one sixteenth
- let ctx=null,on=true,master=null,music=null,sfx=null,lay={},echoIn=null,noiseBuf=null,PW={},wh=null,whF=null;
- try{on=localStorage.getItem('wt-sound')!=='0'}catch(e){}
+ let ctx=null,on=false,master=null,music=null,sfx=null,lay={},echoIn=null,noiseBuf=null,PW={},wh=null,whF=null;
+ try{on=localStorage.getItem('wt-sound')==='1'}catch(e){}// muted until someone turns it on (and it remembers that)
  const mtof=m=>440*Math.pow(2,(m-69)/12),PENTA=[0,2,4,7,9];
  // one chord a bar, over the key's root: I V vi IV I V IV V (the first note of each is the bass note)
  const PROG=[[0,4,7],[7,11,14],[9,12,16],[5,9,12],[0,4,7],[7,11,14],[5,9,12],[7,11,14]];
@@ -2027,7 +2027,7 @@ const SND=(()=>{
   SAY.forEach((s,i)=>{if(s.on&&!SEEN.say[i]&&go&&performance.now()-(s.tt||0)>3000){s.tt=performance.now();talk(s)}SEEN.say[i]=s.on});
   if(go&&wh){const sp=look.drag&&look.go?Math.abs(look.yaw-SEEN.yaw)/Math.max(dt,1e-3):0;wh.gain.setTargetAtTime(Math.min(1,sp/2.5)*0.16,now,0.06);whF.frequency.setTargetAtTime(350+Math.min(sp,4)*400,now,0.08)}SEEN.yaw=look.yaw}
  function hover(p,force){if(p===hv&&!force)return;hv=p;if(!p||!ok())return;const n=performance.now();if(n-hvT<70&&!force)return;hvT=n;pluck(p)}
- // the first click, tap or key wakes the sound up; a button press blips
+ // once the sound is on, the first click, tap or key wakes it up; a button press blips
  function unlock(){if(!on)return;init();if(ctx&&ctx.state==='suspended'&&!document.hidden)ctx.resume()}
  for(const ev of ['pointerdown','keydown','touchend'])addEventListener(ev,unlock,{capture:true,passive:true});
  // the speaker button, just left of the language switch
